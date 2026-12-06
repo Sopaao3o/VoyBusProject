@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Boton } from '../src/components/Formulario';
+import { Avatar } from '../src/components/perfil/Avatar';
 import { useUsuario } from '../src/session/UsuarioContext';
 import { colors } from '../src/theme/colors';
 
@@ -63,13 +64,17 @@ export default function CuentaScreen() {
   return (
     <ScrollView contentContainerStyle={styles.pantalla}>
       <View style={styles.tarjeta}>
-        <Text style={styles.nombre}>{usuario.nombre}</Text>
-        <Text style={styles.rol}>
-          {ROL[usuario.rol] ?? usuario.rol}
-          {esInvitado ? ' · invitado' : ''}
-        </Text>
-        {usuario.correo && <Text style={styles.contacto}>{usuario.correo}</Text>}
-        {usuario.telefono && <Text style={styles.contacto}>{usuario.telefono}</Text>}
+        <Avatar nombre={usuario.nombre} foto={usuario.foto ?? null} tamano={56} />
+        <View style={styles.tarjetaTextos}>
+          <Text style={styles.nombre}>{usuario.nombre}</Text>
+          <Text style={styles.rol}>
+            {ROL[usuario.rol] ?? usuario.rol}
+            {esInvitado ? ' · invitado' : ''}
+          </Text>
+          {usuario.alias && <Text style={styles.contacto}>@{usuario.alias}</Text>}
+          {usuario.correo && <Text style={styles.contacto}>{usuario.correo}</Text>}
+          {usuario.telefono && <Text style={styles.contacto}>{usuario.telefono}</Text>}
+        </View>
       </View>
 
       {esInvitado ? (
@@ -81,6 +86,16 @@ export default function CuentaScreen() {
         </>
       ) : (
         <>
+          {usuario.rol === 'pasajero' && (
+            <>
+              <Text style={styles.subtitulo}>Perfil</Text>
+              <Text style={styles.ayuda}>
+                Cambia tu nombre visible, alias, foto y correo; consulta y quita tus líneas y
+                paraderos favoritos.
+              </Text>
+              <Boton titulo="Configurar perfil" onPress={() => router.push('/perfil')} />
+            </>
+          )}
           <Text style={styles.subtitulo}>Seguridad</Text>
           <Text style={styles.ayuda}>
             Verificación en dos pasos: {usuario.dos_factores_activo ? 'activada' : 'desactivada'}.
@@ -122,7 +137,15 @@ const styles = StyleSheet.create({
   titulo: { fontSize: 20, fontWeight: '700', color: colors.text },
   subtitulo: { fontSize: 16, fontWeight: '700', color: colors.text, marginTop: 6 },
   ayuda: { color: colors.textMuted },
-  tarjeta: { backgroundColor: colors.primary, borderRadius: 12, padding: 16, gap: 2 },
+  tarjeta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    backgroundColor: colors.primary,
+    borderRadius: 12,
+    padding: 16,
+  },
+  tarjetaTextos: { flex: 1, gap: 2 },
   nombre: { fontSize: 20, fontWeight: '700', color: colors.surface },
   rol: { fontSize: 14, fontWeight: '600', color: colors.surface, opacity: 0.9 },
   contacto: { fontSize: 14, color: colors.surface, opacity: 0.9 },

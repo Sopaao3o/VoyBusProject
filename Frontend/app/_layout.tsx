@@ -16,6 +16,8 @@ const PANTALLAS_PRIVADAS = [
   'vehiculo',
   'cambiar-password',
   'dos-factores',
+  'perfil',
+  'perfil-correo',
   'viajar',
   'admin',
 ];
@@ -59,6 +61,8 @@ function Navegacion() {
         <Stack.Screen name="recuperar" options={{ title: 'Recuperar contraseña' }} />
         <Stack.Screen name="cambiar-password" options={{ title: 'Cambiar contraseña' }} />
         <Stack.Screen name="dos-factores" options={{ title: 'Verificación en dos pasos' }} />
+        <Stack.Screen name="perfil" options={{ title: 'Mi perfil' }} />
+        <Stack.Screen name="perfil-correo" options={{ title: 'Cambiar correo' }} />
         {/* Pantallas con mapa: sin barra superior, con botón flotante para volver. */}
         <Stack.Screen name="linea/[id]" options={{ title: 'Línea', headerShown: false }} />
         <Stack.Screen name="paradero/[id]" options={{ title: 'Paradero', headerShown: false }} />

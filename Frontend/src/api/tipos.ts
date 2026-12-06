@@ -233,6 +233,9 @@ export interface UsuarioSesion {
   telefono_verificado: boolean;
   dos_factores_activo: boolean;
   fecha_registro: string;
+  /** ACC-05: la sesión de acceso no los incluye; se completan al abrir el perfil. */
+  alias?: string | null;
+  foto?: string | null;
 }
 
 export interface RegistroPasajeroBody {
@@ -319,6 +322,51 @@ export interface RespuestaCambioPassword {
   token: string;
   token_type: 'Bearer';
   expira_en: string;
+}
+
+// ───── ACC-05: configurar perfil ─────
+
+/** Perfil completo del pasajero (incluye alias, foto y correo pendiente). */
+export interface Perfil {
+  id: number;
+  nombre: string;
+  alias: string | null;
+  correo: string | null;
+  telefono: string | null;
+  foto: string | null;
+  rol: Rol;
+  estado: string;
+  tipo_acceso: string;
+  correo_verificado: boolean;
+  telefono_verificado: boolean;
+  dos_factores_activo: boolean;
+  fecha_registro: string;
+  correo_pendiente: { correo: string; expira_en: string | null } | null;
+}
+
+/** Un campo omitido no cambia; null o '' quitan el alias o la foto. */
+export interface ActualizarPerfilBody {
+  nombre?: string;
+  alias?: string | null;
+  foto?: string | null;
+}
+
+/** Respuesta tras pedir el cambio de correo. El código solo llega en desarrollo. */
+export interface SolicitudCambioCorreo {
+  mensaje: string;
+  correo_pendiente: string;
+  verificacion: { requerida: boolean; canal: CanalVerificacion; expira_en: string };
+  codigo_desarrollo?: string;
+}
+
+/** Línea favorita tal como la devuelve /favoritos/lineas. */
+export interface LineaFavorita {
+  id: number;
+  codigo: string;
+  nombre: string;
+  color: string;
+  /** Activa, suspendida o desactivada (el administrador puede desactivarla). */
+  estado_servicio: string;
 }
 
 // ───── VEH-03: lo que informan los conductores, visto por el administrador ─────

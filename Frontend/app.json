@@ -22,6 +22,12 @@
           "recordAudioAndroid": false
         }
       ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "VoyBus usa tus fotos para que elijas la imagen de tu perfil."
+        }
+      ],
       "expo-audio"
     ],
     "ios": {

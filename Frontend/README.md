@@ -105,6 +105,11 @@ Cuentas de ejemplo (`npm run db:reset` en el backend), todas con la contraseña 
 - La verificación en dos pasos usa una aplicación autenticadora (Google Authenticator, Authy...).
   La app muestra el código QR, y también permite abrir la aplicación instalada en el mismo
   teléfono o copiar la clave a mano.
+- **Configurar perfil (ACC-05):** desde **Tu cuenta**, el pasajero registrado cambia su nombre
+  visible, alias opcional y foto (eligiéndola de la galería con vista previa antes de guardar).
+  Los cambios se guardan juntos o se descartan; si intenta salir con cambios pendientes, la app
+  ofrece guardarlos o descartarlos. El correo nuevo se verifica con un código antes de reemplazar
+  al anterior, y desde el perfil se consultan y quitan las líneas y paraderos favoritos.
 
 ## Estructura
 
@@ -123,6 +128,8 @@ Frontend/
 │   ├── dos-factores.tsx        # ACC-01: activar o desactivar la verificación en dos pasos
 │   ├── recuperar.tsx           # ACC-04: recuperar la contraseña
 │   ├── cambiar-password.tsx    # ACC-04: cambiar la contraseña
+│   ├── perfil.tsx              # ACC-05: configurar perfil y favoritos
+│   ├── perfil-correo.tsx       # ACC-05: cambiar el correo con verificación
 │   ├── linea/[id].tsx          # RED-01: recorrido de la línea dibujado en el mapa
 │   ├── paradero/[id].tsx       # RED-02: paradero en el mapa con sus líneas
 │   ├── turno/                  # ADM-03: detalle y formulario de turnos
@@ -133,7 +140,8 @@ Frontend/
 ├── src/
 │   ├── api/                    # cliente de la API y una función por consulta
 │   ├── components/             # piezas reutilizables (formularios, estados, etiquetas)
-│   │   └── mapa/               # mapa, marcadores, panel deslizable y botones flotantes
+│   │   ├── mapa/               # mapa, marcadores, panel deslizable y botones flotantes
+│   │   └── perfil/             # avatar y filas de favoritos (ACC-05)
 │   ├── session/                # sesión (UsuarioContext) y GPS del conductor (GpsConductor)
 │   ├── hooks/                  # useApi, useBusqueda, useFavoritos, useMiUbicacion, usePantallaMapa...
 │   ├── theme/colors.ts         # paleta de VoyBus
@@ -149,6 +157,7 @@ Frontend/
 | ACC-02    | Iniciar sesión con correo, teléfono o Google, con código 2FA si la cuenta lo tiene                                                                           |
 | ACC-03    | Tu cuenta: cerrar sesión                                                                                                                                     |
 | ACC-04    | Recuperar la contraseña y cambiarla desde la cuenta                                                                                                          |
+| ACC-05    | Configurar perfil: nombre, alias, foto con vista previa, correo verificado y favoritos (líneas y paraderos)                                                  |
 | RED-01    | Mapa de inicio (lista de líneas) y detalle con el recorrido en el mapa, sentido, días y horarios                                                             |
 | RED-02    | Paraderos en el mapa y en el panel (con favoritos); detalle: líneas, sentidos y favorito                                                                     |
 | VIA-01    | Subir a una micro: escanear el QR o escribir el código, confirmar y bajarse                                                                                  |
