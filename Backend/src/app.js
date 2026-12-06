@@ -57,6 +57,9 @@ const { createPerfilRoutes } = require('./modules/perfil/perfil.routes');
 const { createPreferenciasService } = require('./modules/preferencias/preferencias.service');
 const { createPreferenciasController } = require('./modules/preferencias/preferencias.controller');
 const { createPreferenciasRoutes } = require('./modules/preferencias/preferencias.routes');
+const { createHistorialService } = require('./modules/historial/historial.service');
+const { createHistorialController } = require('./modules/historial/historial.controller');
+const { createHistorialRoutes } = require('./modules/historial/historial.routes');
 
 /**
  * @param {object} deps
@@ -162,6 +165,11 @@ function createApp({
     createPreferenciasRoutes(
       createPreferenciasController(createPreferenciasService(models, { ahora })),
     ),
+  );
+  v1.use(
+    '/historial',
+    autenticar,
+    createHistorialRoutes(createHistorialController(createHistorialService(models))),
   );
   if (simulador) {
     v1.use('/simulador', createSimuladorRoutes(viajes));

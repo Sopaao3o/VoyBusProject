@@ -2,14 +2,9 @@
 const { Op, UniqueConstraintError } = require('sequelize');
 const { notFound, conflict, badRequest, HttpError } = require('../../utils/httpErrors');
 const { actualizarSolicitudes } = require('./solicitudes');
+const { TEXTO_CIERRE } = require('./solicitud.constantes');
 const { UMBRAL_ATRASADA_S } = require('../ubicacion/circulacion.service');
 const { trazadoUtilizable } = require('../ubicacion/geo');
-
-const TEXTO_CIERRE = {
-  paradero_superado: 'El vehículo ya superó tu paradero',
-  viaje_finalizado: 'El viaje finalizó',
-  pasajero_desvinculado: 'Te desvinculaste del vehículo',
-};
 
 /**
  * @param {ReturnType<import('../../database/models').initModels>} models

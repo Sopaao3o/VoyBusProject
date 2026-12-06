@@ -52,6 +52,7 @@ Backend/
 │   │   ├── favoritos/          # RED-02 y ACC-05: líneas y paraderos favoritos
 │   │   ├── perfil/             # ACC-05: perfil, foto y cambio de correo verificado
 │   │   ├── preferencias/       # ACC-06: idioma, tema, notificaciones y privacidad
+│   │   ├── historial/          # ACC-07: viajes vinculados y solicitudes anteriores
 │   │   ├── turnos/             # ADM-03
 │   │   ├── conductor/          # VEH-03
 │   │   ├── ubicacion/          # VEH-01 GPS, RED-03 vehículos, ADM-04 monitoreo, simulador de flota
@@ -436,6 +437,40 @@ Reglas:
   crea una fila para las cuentas que ya existían.
 - Si el teléfono no permite notificaciones, el frontend debe explicar cómo activarlas en los
   ajustes del sistema; el backend solo guarda la preferencia.
+
+### Historial personal (ACC-07) · pasajero registrado
+
+Requiere `Authorization: Bearer <token>`. Los invitados responden `403 CUENTA_INVITADA` y los
+demás roles `403 SIN_PERMISO`. Solo se devuelve actividad de la propia cuenta.
+
+| Método y ruta               | Descripción                                                         |
+| --------------------------- | ------------------------------------------------------------------- |
+| `GET /api/v1/historial`     | Viajes vinculados de la cuenta, del más reciente al más antiguo.    |
+| `GET /api/v1/historial/:id` | Detalle de uno de esos viajes, con todas sus solicitudes de parada. |
+
+Filtros de `GET /historial` (ambos opcionales y combinables):
+
+| Query      | Formato / significado                                                     |
+| ---------- | ------------------------------------------------------------------------- |
+| `fecha`    | Día de la vinculación en UTC, `AAAA-MM-DD`. Ej.: `2026-12-02`.            |
+| `linea_id` | Identificador de la línea. Un valor inexistente devuelve una lista vacía. |
+
+Cada registro trae `fecha`, `linea`, `recorrido`, `paradero_solicitado`, `solicitud` (la más
+reciente, con `estado`, `estado_texto`, `motivo_cierre` y `motivo_cierre_texto`), el arreglo
+`solicitudes` con todas las solicitudes del viaje y `vinculacion` con su inicio, término y motivo.
+El detalle agrega `viaje` y `vehiculo`.
+
+Reglas:
+
+- El historial se arma con `vinculaciones` y `solicitudes_parada`; no hay una tabla nueva.
+- `paradero_solicitado` es el paradero que la persona pidió. Ningún campo lo presenta como una
+  bajada confirmada: el sistema solo sabe que se solicitó la parada.
+- Desactivar una línea, un recorrido o un paradero no elimina el registro. Se sigue mostrando con
+  `estado_servicio`/`activo` en el estado actual, para que el frontend pueda avisarlo.
+- Las solicitudes abiertas conservan su estado (`enviada` o `proxima`); las cerradas incluyen su
+  motivo: `paradero_superado`, `viaje_finalizado` o `pasajero_desvinculado`.
+- Un viaje sin solicitudes de parada igual aparece, con `solicitud: null` y
+  `total_solicitudes: 0`.
 
 ### Red de transporte (RED-01, RED-02) · públicos
 
