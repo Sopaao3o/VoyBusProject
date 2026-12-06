@@ -54,6 +54,9 @@ const { createVinculacionRoutes } = require('./modules/vinculacion/vinculacion.r
 const { createPerfilService } = require('./modules/perfil/perfil.service');
 const { createPerfilController } = require('./modules/perfil/perfil.controller');
 const { createPerfilRoutes } = require('./modules/perfil/perfil.routes');
+const { createPreferenciasService } = require('./modules/preferencias/preferencias.service');
+const { createPreferenciasController } = require('./modules/preferencias/preferencias.controller');
+const { createPreferenciasRoutes } = require('./modules/preferencias/preferencias.routes');
 
 /**
  * @param {object} deps
@@ -151,6 +154,13 @@ function createApp({
       createPerfilController(createPerfilService(models, { ahora }), {
         exponerCodigoVerificacion,
       }),
+    ),
+  );
+  v1.use(
+    '/preferencias',
+    autenticar,
+    createPreferenciasRoutes(
+      createPreferenciasController(createPreferenciasService(models, { ahora })),
     ),
   );
   if (simulador) {

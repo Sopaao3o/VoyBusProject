@@ -15,6 +15,7 @@ const definirUbicacionVehiculo = require('./ubicacion-vehiculo');
 const definirTokenRevocado = require('./token-revocado');
 const definirFavorito = require('./favorito');
 const definirVinculacion = require('./vinculacion');
+const definirPreferenciaUsuario = require('./preferencia-usuario');
 
 /** @param {import('sequelize').Sequelize} sequelize */
 function initModels(sequelize) {
@@ -34,6 +35,7 @@ function initModels(sequelize) {
   const TokenRevocado = definirTokenRevocado(sequelize);
   const Favorito = definirFavorito(sequelize);
   const Vinculacion = definirVinculacion(sequelize);
+  const PreferenciaUsuario = definirPreferenciaUsuario(sequelize);
 
   // Una línea tiene recorridos (ida y vuelta)
   Linea.hasMany(Recorrido, { foreignKey: 'linea_id', as: 'recorridos' });
@@ -77,6 +79,10 @@ function initModels(sequelize) {
   Vinculacion.belongsTo(Viaje, { foreignKey: 'viaje_id', as: 'viaje' });
   Vinculacion.belongsTo(Usuario, { foreignKey: 'pasajero_id', as: 'pasajero' });
 
+  // ACC-06: preferencias personales, una fila por cuenta
+  Usuario.hasOne(PreferenciaUsuario, { foreignKey: 'usuario_id', as: 'preferencias' });
+  PreferenciaUsuario.belongsTo(Usuario, { foreignKey: 'usuario_id', as: 'usuario' });
+
   return {
     sequelize,
     Usuario,
@@ -95,6 +101,7 @@ function initModels(sequelize) {
     TokenRevocado,
     Favorito,
     Vinculacion,
+    PreferenciaUsuario,
   };
 }
 

@@ -25,7 +25,7 @@ Comprobar: <http://localhost:3000/api/health> y <http://localhost:3000/api/v1/li
 | `npm run db:migrar`            | Aplica las migraciones pendientes                              |
 | `npm run db:reset`             | Borra la base, aplica las migraciones y carga datos de ejemplo |
 | `npm run catalogo:antofagasta` | Genera el catálogo de líneas reales de Antofagasta             |
-| `npm test`                     | Ejecuta las pruebas automáticas (232)                          |
+| `npm test`                     | Ejecuta las pruebas automáticas (239)                          |
 | `npm run lint`                 | Revisa el código con ESLint                                    |
 | `npm run format`               | Da formato a todos los archivos con Prettier                   |
 | `npm run format:check`         | Comprueba el formato sin modificar nada                        |
@@ -51,6 +51,7 @@ Backend/
 │   │   ├── red/                # RED-01, RED-02 y ADM-01 (gestión de la red)
 │   │   ├── favoritos/          # RED-02 y ACC-05: líneas y paraderos favoritos
 │   │   ├── perfil/             # ACC-05: perfil, foto y cambio de correo verificado
+│   │   ├── preferencias/       # ACC-06: idioma, tema, notificaciones y privacidad
 │   │   ├── turnos/             # ADM-03
 │   │   ├── conductor/          # VEH-03
 │   │   ├── ubicacion/          # VEH-01 GPS, RED-03 vehículos, ADM-04 monitoreo, simulador de flota
@@ -398,6 +399,43 @@ Reglas:
 - Los cambios de nombre, alias y foto se guardan juntos o no se guarda ninguno. Descartar un
   borrador es decisión del frontend (no se envía el `PATCH`). El cambio de correo pendiente se
   descarta con `DELETE /perfil/correo/pendiente`.
+
+### Preferencias de cuenta (ACC-06) · cualquier cuenta registrada
+
+Requieren `Authorization: Bearer <token>`. Las tienen pasajeros, conductores y administradores;
+los invitados responden `403 CUENTA_INVITADA` porque su cuenta es temporal.
+
+| Método y ruta                           | Descripción                                                      |
+| --------------------------------------- | ---------------------------------------------------------------- |
+| `GET /api/v1/preferencias`              | Idioma, tema, notificaciones por tipo y privacidad de la cuenta. |
+| `PATCH /api/v1/preferencias`            | Cambia solo las opciones enviadas (cuerpo parcial).              |
+| `POST /api/v1/preferencias/restablecer` | Vuelve a los valores seguros por defecto.                        |
+| `GET /api/v1/preferencias/opciones`     | Opciones soportadas, con una frase corta y su valor por defecto. |
+
+Cuerpo de `PATCH` (todos los campos son opcionales, pero debe venir al menos uno):
+
+```json
+{
+  "idioma": "es",
+  "tema": "oscuro",
+  "notificaciones": { "avisos_parada": true, "novedades": false },
+  "privacidad": { "mostrar_actividad": false }
+}
+```
+
+Reglas:
+
+- Valores aceptados: idioma `es` o `en`; tema `claro`, `oscuro` o `automatico`. Cualquier otro
+  valor, una clave desconocida o un booleano mal formado responde `400 VALIDACION` sin guardar
+  nada. `GET /preferencias/opciones` es la lista que el frontend debe mostrar.
+- Notificaciones por tipo: `avisos_parada`, `estado_viaje` y `cambios_servicio` (activas por
+  defecto) y `novedades` (desactivada). Privacidad: `mostrar_actividad`, desactivada por defecto;
+  la actividad reciente no se comparte hasta que la persona lo habilite.
+- El cambio es inmediato: `PATCH` responde con los valores ya guardados y `actualizado_en`.
+- La primera consulta crea la fila de la cuenta con los valores por defecto; la migración también
+  crea una fila para las cuentas que ya existían.
+- Si el teléfono no permite notificaciones, el frontend debe explicar cómo activarlas en los
+  ajustes del sistema; el backend solo guarda la preferencia.
 
 ### Red de transporte (RED-01, RED-02) · públicos
 
