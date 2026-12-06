@@ -13,6 +13,11 @@ function createFavoritosRoutes(controller) {
   router.put('/paraderos/:id', soloPasajero, params, controller.agregarParadero);
   router.delete('/paraderos/:id', soloPasajero, params, controller.quitarParadero);
 
+  // ACC-05: desde el perfil también se consultan y quitan líneas favoritas.
+  router.get('/lineas', soloPasajero, controller.listarLineas);
+  router.put('/lineas/:id', soloPasajero, params, controller.agregarLinea);
+  router.delete('/lineas/:id', soloPasajero, params, controller.quitarLinea);
+
   return router;
 }
 

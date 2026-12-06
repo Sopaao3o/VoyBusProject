@@ -51,6 +51,9 @@ const { createSimuladorFlota } = require('./modules/ubicacion/simulador-flota');
 const { createVinculacionService } = require('./modules/vinculacion/vinculacion.service');
 const { createVinculacionController } = require('./modules/vinculacion/vinculacion.controller');
 const { createVinculacionRoutes } = require('./modules/vinculacion/vinculacion.routes');
+const { createPerfilService } = require('./modules/perfil/perfil.service');
+const { createPerfilController } = require('./modules/perfil/perfil.controller');
+const { createPerfilRoutes } = require('./modules/perfil/perfil.routes');
 
 /**
  * @param {object} deps
@@ -84,7 +87,8 @@ function createApp({
   const app = express();
 
   app.use(cors());
-  app.use(express.json());
+  // La foto de perfil de ACC-05 viaja como data URL; el límite por defecto (100 kb) no alcanza.
+  app.use(express.json({ limit: '6mb' }));
   if (registro) app.use(morgan('dev'));
 
   app.use('/api/health', healthRoutes);
@@ -138,6 +142,15 @@ function createApp({
     autenticar,
     createVinculacionRoutes(
       createVinculacionController(createVinculacionService(models, { ahora })),
+    ),
+  );
+  v1.use(
+    '/perfil',
+    autenticar,
+    createPerfilRoutes(
+      createPerfilController(createPerfilService(models, { ahora }), {
+        exponerCodigoVerificacion,
+      }),
     ),
   );
   if (simulador) {

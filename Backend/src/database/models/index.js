@@ -71,6 +71,7 @@ function initModels(sequelize) {
   // RED-02: paraderos (o líneas) que un pasajero guarda como favoritos
   Favorito.belongsTo(Usuario, { foreignKey: 'usuario_id', as: 'usuario' });
   Favorito.belongsTo(Paradero, { foreignKey: 'paradero_id', as: 'paradero' });
+  Favorito.belongsTo(Linea, { foreignKey: 'linea_id', as: 'linea' });
 
   // VIA-01: el pasajero vinculado al viaje del vehículo en que va
   Vinculacion.belongsTo(Viaje, { foreignKey: 'viaje_id', as: 'viaje' });

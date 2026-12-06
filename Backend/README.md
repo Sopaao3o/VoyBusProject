@@ -25,7 +25,7 @@ Comprobar: <http://localhost:3000/api/health> y <http://localhost:3000/api/v1/li
 | `npm run db:migrar`            | Aplica las migraciones pendientes                              |
 | `npm run db:reset`             | Borra la base, aplica las migraciones y carga datos de ejemplo |
 | `npm run catalogo:antofagasta` | Genera el catálogo de líneas reales de Antofagasta             |
-| `npm test`                     | Ejecuta las pruebas automáticas (222)                          |
+| `npm test`                     | Ejecuta las pruebas automáticas (232)                          |
 | `npm run lint`                 | Revisa el código con ESLint                                    |
 | `npm run format`               | Da formato a todos los archivos con Prettier                   |
 | `npm run format:check`         | Comprueba el formato sin modificar nada                        |
@@ -49,7 +49,8 @@ Backend/
 │   ├── modules/
 │   │   ├── auth/               # ACC-01 a ACC-04
 │   │   ├── red/                # RED-01, RED-02 y ADM-01 (gestión de la red)
-│   │   ├── favoritos/          # RED-02: paraderos favoritos
+│   │   ├── favoritos/          # RED-02 y ACC-05: líneas y paraderos favoritos
+│   │   ├── perfil/             # ACC-05: perfil, foto y cambio de correo verificado
 │   │   ├── turnos/             # ADM-03
 │   │   ├── conductor/          # VEH-03
 │   │   ├── ubicacion/          # VEH-01 GPS, RED-03 vehículos, ADM-04 monitoreo, simulador de flota
@@ -366,6 +367,38 @@ Reglas de ACC-04:
   respuesta entrega un token nuevo para que la sesión actual continúe. Al restablecerla con el
   enlace se cierran todas las sesiones abiertas.
 
+### Perfil y favoritos (ACC-05) · pasajero registrado
+
+Requieren `Authorization: Bearer <token>` y rol `pasajero`; los invitados responden
+`403 CUENTA_INVITADA` y los demás roles `403 SIN_PERMISO`. La foto se envía como data URL
+(`data:image/png`, `image/jpeg` o `image/webp`, hasta 2 MB); la vista previa es del frontend antes
+de guardar.
+
+| Método y ruta                            | Descripción                                                           |
+| ---------------------------------------- | --------------------------------------------------------------------- |
+| `GET /api/v1/perfil`                     | Perfil: nombre, alias, correo, foto y cambio de correo pendiente.     |
+| `PATCH /api/v1/perfil`                   | Cambia `nombre`, `alias` y/o `foto` en una sola operación.            |
+| `POST /api/v1/perfil/correo`             | Pide cambiar el correo; envía un código de 6 dígitos al correo nuevo. |
+| `POST /api/v1/perfil/correo/verificar`   | Body `{ "codigo": "123456" }`; reemplaza el correo anterior.          |
+| `DELETE /api/v1/perfil/correo/pendiente` | Descarta el cambio pendiente y conserva el correo actual.             |
+
+Reglas:
+
+- El alias es opcional, único sin distinguir mayúsculas, sin espacios y de hasta 15 caracteres
+  alfanuméricos (`409 ALIAS_EN_USO`). Se quita enviando `null` o `""`.
+- `PATCH` es estricto: el correo no se cambia ahí; enviarlo responde `400 VALIDACION`.
+- El correo nuevo queda en `correo_pendiente` y la cuenta conserva el anterior hasta confirmar el
+  código (`400 CODIGO_INVALIDO`, `409 CODIGO_EXPIRADO`, `409 SIN_CAMBIO_PENDIENTE`). Al confirmar,
+  `correo_verificado` pasa a `true` y el correo nuevo es el de inicio de sesión.
+- El código vence a los `CODIGO_VERIFICACION_MINUTOS`; tras `LOGIN_MAX_INTENTOS` intentos fallidos
+  responde `429 DEMASIADOS_INTENTOS` con `Retry-After`. Se puede pedir otro cada
+  `REENVIO_ESPERA_SEGUNDOS`.
+- En desarrollo, `POST /perfil/correo` incluye `codigo_desarrollo`; en producción el código solo se
+  enviaría al correo nuevo.
+- Los cambios de nombre, alias y foto se guardan juntos o no se guarda ninguno. Descartar un
+  borrador es decisión del frontend (no se envía el `PATCH`). El cambio de correo pendiente se
+  descarta con `DELETE /perfil/correo/pendiente`.
+
 ### Red de transporte (RED-01, RED-02) · públicos
 
 | Método y ruta                | Descripción                                                                                                               |
@@ -376,7 +409,7 @@ Reglas de ACC-04:
 | `GET /api/v1/paraderos?q=`   | Paraderos activos con coordenadas.                                                                                        |
 | `GET /api/v1/paraderos/:id`  | Paradero y las líneas que pasan por él, con los sentidos (recorridos) de cada una.                                        |
 
-### Paraderos favoritos (RED-02) · pasajero registrado
+### Favoritos (RED-02 / ACC-05) · pasajero registrado
 
 Requieren `Authorization: Bearer <token>`. Los invitados responden `403 CUENTA_INVITADA`.
 
@@ -385,6 +418,11 @@ Requieren `Authorization: Bearer <token>`. Los invitados responden `403 CUENTA_I
 | `GET /api/v1/favoritos/paraderos`        | Paraderos favoritos de la cuenta, por nombre.            |
 | `PUT /api/v1/favoritos/paraderos/:id`    | Guarda el paradero como favorito (repetirlo no falla).   |
 | `DELETE /api/v1/favoritos/paraderos/:id` | Lo quita de los favoritos (si no estaba, tampoco falla). |
+| `GET /api/v1/favoritos/lineas`           | Líneas favoritas de la cuenta, por código.               |
+| `PUT /api/v1/favoritos/lineas/:id`       | Guarda la línea como favorita (repetirla no falla).      |
+| `DELETE /api/v1/favoritos/lineas/:id`    | La quita de los favoritos (si no estaba, tampoco falla). |
+
+ACC-05 usa estos endpoints desde el perfil para consultar y quitar los accesos frecuentes.
 
 ### Gestión de turnos (ADM-03) · administrador
 
