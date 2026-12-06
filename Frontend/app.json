@@ -5,7 +5,7 @@
     "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "scheme": "voybus",
     "plugins": [
       "expo-router",
@@ -28,7 +28,8 @@
           "photosPermission": "VoyBus usa tus fotos para que elijas la imagen de tu perfil."
         }
       ],
-      "expo-audio"
+      "expo-audio",
+      "expo-notifications"
     ],
     "ios": {
       "supportsTablet": true

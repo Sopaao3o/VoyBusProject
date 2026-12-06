@@ -1,11 +1,20 @@
+import { useMemo } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors } from '../theme/colors';
+import { usePreferencias } from '../session/PreferenciasContext';
+import type { Colores } from '../theme/colors';
+
+function useEstilos() {
+  const { colores } = usePreferencias();
+  return useMemo(() => crearEstilos(colores), [colores]);
+}
 
 export function Cargando() {
+  const { colores } = usePreferencias();
+  const styles = useEstilos();
   return (
     <View style={styles.centro}>
-      <ActivityIndicator size="large" color={colors.primary} />
+      <ActivityIndicator size="large" color={colores.primary} />
     </View>
   );
 }
@@ -17,6 +26,7 @@ export function ErrorMensaje({
   mensaje: string;
   onReintentar?: () => void;
 }) {
+  const styles = useEstilos();
   return (
     <View style={styles.centro}>
       <Text style={styles.error}>{mensaje}</Text>
@@ -30,6 +40,7 @@ export function ErrorMensaje({
 }
 
 export function Vacio({ mensaje }: { mensaje: string }) {
+  const styles = useEstilos();
   return (
     <View style={styles.centro}>
       <Text style={styles.vacio}>{mensaje}</Text>
@@ -39,6 +50,7 @@ export function Vacio({ mensaje }: { mensaje: string }) {
 
 /** Error de un formulario, mostrado sobre el botón de enviar. */
 export function CajaError({ mensaje }: { mensaje: string | null }) {
+  const styles = useEstilos();
   if (!mensaje) return null;
   return (
     <Text style={styles.cajaError} accessibilityRole="alert">
@@ -47,24 +59,26 @@ export function CajaError({ mensaje }: { mensaje: string | null }) {
   );
 }
 
-const styles = StyleSheet.create({
-  cajaError: {
-    backgroundColor: colors.surface,
-    borderColor: colors.accent,
-    borderWidth: 1,
-    borderRadius: 10,
-    padding: 12,
-    color: colors.accent,
-    fontWeight: '600',
-  },
-  centro: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 12 },
-  error: { color: colors.accent, fontSize: 16, textAlign: 'center' },
-  vacio: { color: colors.textMuted, fontSize: 16, textAlign: 'center' },
-  boton: {
-    backgroundColor: colors.primary,
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    borderRadius: 8,
-  },
-  botonTexto: { color: colors.surface, fontWeight: '600' },
-});
+function crearEstilos(colores: Colores) {
+  return StyleSheet.create({
+    cajaError: {
+      backgroundColor: colores.surface,
+      borderColor: colores.accent,
+      borderWidth: 1,
+      borderRadius: 10,
+      padding: 12,
+      color: colores.accent,
+      fontWeight: '600',
+    },
+    centro: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 12 },
+    error: { color: colores.accent, fontSize: 16, textAlign: 'center' },
+    vacio: { color: colores.textMuted, fontSize: 16, textAlign: 'center' },
+    boton: {
+      backgroundColor: colores.primary,
+      paddingHorizontal: 20,
+      paddingVertical: 10,
+      borderRadius: 8,
+    },
+    botonTexto: { color: colores.onPrimary, fontWeight: '600' },
+  });
+}

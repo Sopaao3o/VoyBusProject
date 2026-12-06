@@ -1,11 +1,12 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Boton } from '../src/components/Formulario';
 import { Avatar } from '../src/components/perfil/Avatar';
+import { usePreferencias } from '../src/session/PreferenciasContext';
 import { useUsuario } from '../src/session/UsuarioContext';
-import { colors } from '../src/theme/colors';
+import type { Colores } from '../src/theme/colors';
 
 const ROL: Record<string, string> = {
   pasajero: 'Pasajero',
@@ -14,15 +15,20 @@ const ROL: Record<string, string> = {
 };
 
 // Cuenta (se abre desde el botón redondo del mapa): iniciar sesión o crear cuenta (ACC-01, ACC-02) y, con sesión iniciada,
-// seguridad de la cuenta (2FA, contraseña) y cierre de sesión (ACC-03).
+// preferencias personales (ACC-06), seguridad de la cuenta (2FA, contraseña) y cierre de sesión (ACC-03).
 export default function CuentaScreen() {
   const router = useRouter();
   const { usuario, cerrarSesion } = useUsuario();
+  const { colores } = usePreferencias();
   const [cerrando, setCerrando] = useState(false);
+  const styles = useMemo(() => crearEstilos(colores), [colores]);
 
   if (!usuario) {
     return (
-      <ScrollView contentContainerStyle={styles.pantalla}>
+      <ScrollView
+        style={{ backgroundColor: colores.background }}
+        contentContainerStyle={styles.pantalla}
+      >
         <Text style={styles.titulo}>Tu cuenta</Text>
         <Text style={styles.ayuda}>
           Puedes consultar líneas y paraderos sin cuenta. Para solicitar paradas o gestionar turnos,
@@ -62,7 +68,10 @@ export default function CuentaScreen() {
     ]);
 
   return (
-    <ScrollView contentContainerStyle={styles.pantalla}>
+    <ScrollView
+      style={{ backgroundColor: colores.background }}
+      contentContainerStyle={styles.pantalla}
+    >
       <View style={styles.tarjeta}>
         <Avatar nombre={usuario.nombre} foto={usuario.foto ?? null} tamano={56} />
         <View style={styles.tarjetaTextos}>
@@ -96,6 +105,18 @@ export default function CuentaScreen() {
               <Boton titulo="Configurar perfil" onPress={() => router.push('/perfil')} />
             </>
           )}
+
+          <Text style={styles.subtitulo}>Preferencias</Text>
+          <Text style={styles.ayuda}>
+            Elige idioma, tema claro u oscuro, qué notificaciones recibir y si compartes tu
+            actividad reciente.
+          </Text>
+          <Boton
+            titulo="Configurar preferencias"
+            variante="secundario"
+            onPress={() => router.push('/preferencias')}
+          />
+
           <Text style={styles.subtitulo}>Seguridad</Text>
           <Text style={styles.ayuda}>
             Verificación en dos pasos: {usuario.dos_factores_activo ? 'activada' : 'desactivada'}.
@@ -132,21 +153,23 @@ export default function CuentaScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  pantalla: { padding: 16, gap: 12, paddingBottom: 40 },
-  titulo: { fontSize: 20, fontWeight: '700', color: colors.text },
-  subtitulo: { fontSize: 16, fontWeight: '700', color: colors.text, marginTop: 6 },
-  ayuda: { color: colors.textMuted },
-  tarjeta: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 14,
-    backgroundColor: colors.primary,
-    borderRadius: 12,
-    padding: 16,
-  },
-  tarjetaTextos: { flex: 1, gap: 2 },
-  nombre: { fontSize: 20, fontWeight: '700', color: colors.surface },
-  rol: { fontSize: 14, fontWeight: '600', color: colors.surface, opacity: 0.9 },
-  contacto: { fontSize: 14, color: colors.surface, opacity: 0.9 },
-});
+function crearEstilos(colores: Colores) {
+  return StyleSheet.create({
+    pantalla: { padding: 16, gap: 12, paddingBottom: 40 },
+    titulo: { fontSize: 20, fontWeight: '700', color: colores.text },
+    subtitulo: { fontSize: 16, fontWeight: '700', color: colores.text, marginTop: 6 },
+    ayuda: { color: colores.textMuted },
+    tarjeta: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 14,
+      backgroundColor: colores.primary,
+      borderRadius: 12,
+      padding: 16,
+    },
+    tarjetaTextos: { flex: 1, gap: 2 },
+    nombre: { fontSize: 20, fontWeight: '700', color: colores.onPrimary },
+    rol: { fontSize: 14, fontWeight: '600', color: colores.onPrimary, opacity: 0.9 },
+    contacto: { fontSize: 14, color: colores.onPrimary, opacity: 0.9 },
+  });
+}

@@ -1,13 +1,14 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 
+import { usePreferencias } from '../../src/session/PreferenciasContext';
 import { useUsuario } from '../../src/session/UsuarioContext';
-import { colors } from '../../src/theme/colors';
 
 // El mapa es la pantalla principal. Pasajeros, invitados y personas sin sesión solo ven el mapa
 // (sin barra de pestañas); el administrador y el conductor tienen además sus pestañas de trabajo.
 export default function TabsLayout() {
   const { usuario } = useUsuario();
+  const { colores } = usePreferencias();
   const esAdmin = usuario?.rol === 'administrador';
   const esConductor = usuario?.rol === 'conductor';
   const conPestanas = esAdmin || esConductor;
@@ -15,11 +16,13 @@ export default function TabsLayout() {
   return (
     <Tabs
       screenOptions={{
-        headerStyle: { backgroundColor: colors.primary },
-        headerTintColor: colors.surface,
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.textMuted,
-        tabBarStyle: conPestanas ? undefined : { display: 'none' },
+        headerStyle: { backgroundColor: colores.header },
+        headerTintColor: colores.headerText,
+        tabBarActiveTintColor: colores.primary,
+        tabBarInactiveTintColor: colores.textMuted,
+        tabBarStyle: conPestanas
+          ? { backgroundColor: colores.surface, borderTopColor: colores.border }
+          : { display: 'none' },
       }}
     >
       <Tabs.Screen

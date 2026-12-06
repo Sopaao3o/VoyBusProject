@@ -110,6 +110,14 @@ Cuentas de ejemplo (`npm run db:reset` en el backend), todas con la contraseña 
   Los cambios se guardan juntos o se descartan; si intenta salir con cambios pendientes, la app
   ofrece guardarlos o descartarlos. El correo nuevo se verifica con un código antes de reemplazar
   al anterior, y desde el perfil se consultan y quitan las líneas y paraderos favoritos.
+- **Preferencias de cuenta (ACC-06):** desde **Tu cuenta**, cualquier cuenta registrada elige
+  idioma, tema (claro, oscuro o automático), qué notificaciones recibir y si muestra su actividad
+  reciente. Cada opción viene con una frase corta que la explica y solo se ofrecen los valores que
+  soporta el backend (`GET /preferencias/opciones`). Los cambios se guardan al instante y el tema
+  se aplica de inmediato en la navegación y en las pantallas de cuenta, perfil y preferencias. Si
+  el teléfono bloquea las notificaciones, la pantalla lo detecta y explica cómo habilitarlas en
+  los ajustes del sistema. La privacidad parte con la actividad no compartida y el botón
+  **Restablecer preferencias** vuelve a los valores seguros.
 
 ## Estructura
 
@@ -130,6 +138,7 @@ Frontend/
 │   ├── cambiar-password.tsx    # ACC-04: cambiar la contraseña
 │   ├── perfil.tsx              # ACC-05: configurar perfil y favoritos
 │   ├── perfil-correo.tsx       # ACC-05: cambiar el correo con verificación
+│   ├── preferencias.tsx        # ACC-06: idioma, tema, notificaciones y privacidad
 │   ├── linea/[id].tsx          # RED-01: recorrido de la línea dibujado en el mapa
 │   ├── paradero/[id].tsx       # RED-02: paradero en el mapa con sus líneas
 │   ├── turno/                  # ADM-03: detalle y formulario de turnos
@@ -141,10 +150,11 @@ Frontend/
 │   ├── api/                    # cliente de la API y una función por consulta
 │   ├── components/             # piezas reutilizables (formularios, estados, etiquetas)
 │   │   ├── mapa/               # mapa, marcadores, panel deslizable y botones flotantes
-│   │   └── perfil/             # avatar y filas de favoritos (ACC-05)
-│   ├── session/                # sesión (UsuarioContext) y GPS del conductor (GpsConductor)
+│   │   ├── perfil/             # avatar y filas de favoritos (ACC-05)
+│   │   └── preferencias/       # opciones e interruptores de ACC-06
+│   ├── session/                # sesión (UsuarioContext), preferencias y tema (ACC-06) y GPS del conductor (GpsConductor)
 │   ├── hooks/                  # useApi, useBusqueda, useFavoritos, useMiUbicacion, usePantallaMapa...
-│   ├── theme/colors.ts         # paleta de VoyBus
+│   ├── theme/colors.ts         # paletas clara y oscura de VoyBus
 │   └── utils/                  # fechas, textos y cálculos sobre el recorrido
 └── .env.example
 ```
@@ -158,6 +168,7 @@ Frontend/
 | ACC-03    | Tu cuenta: cerrar sesión                                                                                                                                     |
 | ACC-04    | Recuperar la contraseña y cambiarla desde la cuenta                                                                                                          |
 | ACC-05    | Configurar perfil: nombre, alias, foto con vista previa, correo verificado y favoritos (líneas y paraderos)                                                  |
+| ACC-06    | Preferencias de cuenta: idioma, tema claro/oscuro/automático, notificaciones por tipo y privacidad, con cambios inmediatos y permiso del teléfono            |
 | RED-01    | Mapa de inicio (lista de líneas) y detalle con el recorrido en el mapa, sentido, días y horarios                                                             |
 | RED-02    | Paraderos en el mapa y en el panel (con favoritos); detalle: líneas, sentidos y favorito                                                                     |
 | VIA-01    | Subir a una micro: escanear el QR o escribir el código, confirmar y bajarse                                                                                  |
@@ -173,3 +184,7 @@ Frontend/
 ## Pendiente
 
 - El recorrido se dibuja con líneas rectas entre paraderos, no por las calles.
+- Los textos de la app están en español; el idioma elegido en ACC-06 se guarda en la cuenta para
+  cuando se agreguen las traducciones.
+- El tema claro/oscuro se aplica a la navegación y a las pantallas de cuenta, perfil y
+  preferencias; las demás pantallas de datos conservan la paleta clara por ahora.

@@ -1,20 +1,29 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 
-import { colors } from '../theme/colors';
+import { usePreferencias } from '../session/PreferenciasContext';
+import type { Colores } from '../theme/colors';
+
+/** Estilos del tema actual, recalculados solo cuando cambia el tema (ACC-06). */
+function useEstilos() {
+  const { colores } = usePreferencias();
+  return useMemo(() => crearEstilos(colores), [colores]);
+}
 
 export function Campo({
   etiqueta,
   ayuda,
   ...props
 }: { etiqueta: string; ayuda?: string } & TextInputProps) {
+  const { colores } = usePreferencias();
+  const styles = useEstilos();
   return (
     <View style={styles.campo}>
       <Text style={styles.etiqueta}>{etiqueta}</Text>
       <TextInput
         style={styles.input}
-        placeholderTextColor={colors.textMuted}
+        placeholderTextColor={colores.textMuted}
         autoCapitalize="none"
         autoCorrect={false}
         accessibilityLabel={etiqueta}
@@ -31,6 +40,8 @@ export function CampoPassword({
   ayuda,
   ...props
 }: { etiqueta: string; ayuda?: string } & TextInputProps) {
+  const { colores } = usePreferencias();
+  const styles = useEstilos();
   const [visible, setVisible] = useState(false);
   return (
     <View style={styles.campo}>
@@ -38,7 +49,7 @@ export function CampoPassword({
       <View style={styles.filaPassword}>
         <TextInput
           style={[styles.input, styles.inputPassword]}
-          placeholderTextColor={colors.textMuted}
+          placeholderTextColor={colores.textMuted}
           autoCapitalize="none"
           autoCorrect={false}
           accessibilityLabel={etiqueta}
@@ -55,7 +66,7 @@ export function CampoPassword({
           <Ionicons
             name={visible ? 'eye-off-outline' : 'eye-outline'}
             size={22}
-            color={colors.textMuted}
+            color={colores.textMuted}
           />
         </Pressable>
       </View>
@@ -83,6 +94,7 @@ export function Selector<T extends string | number>({
   valor: T | null;
   onCambio: (v: T) => void;
 }) {
+  const styles = useEstilos();
   return (
     <View style={styles.campo}>
       <Text style={styles.etiqueta}>{etiqueta}</Text>
@@ -127,6 +139,7 @@ export function Boton({
   variante?: 'primario' | 'secundario' | 'peligro';
   deshabilitado?: boolean;
 }) {
+  const styles = useEstilos();
   return (
     <Pressable
       onPress={onPress}
@@ -140,52 +153,65 @@ export function Boton({
         deshabilitado && styles.botonDeshabilitado,
       ]}
     >
-      <Text style={[styles.botonTexto, variante === 'secundario' && styles.botonTextoSecundario]}>
+      <Text
+        style={[
+          styles.botonTexto,
+          variante === 'secundario' && styles.botonTextoSecundario,
+          variante === 'peligro' && styles.botonTextoPeligro,
+        ]}
+      >
         {titulo}
       </Text>
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
-  campo: { gap: 6 },
-  etiqueta: { fontSize: 14, fontWeight: '600', color: colors.text },
-  input: {
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderWidth: 1,
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    fontSize: 16,
-    color: colors.text,
-  },
-  ayuda: { fontSize: 12, color: colors.textMuted },
-  filaPassword: { justifyContent: 'center' },
-  inputPassword: { paddingRight: 46 },
-  ojo: { position: 'absolute', right: 12 },
-  opciones: { gap: 8 },
-  opcion: {
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderWidth: 1,
-    borderRadius: 10,
-    padding: 12,
-  },
-  opcionActiva: { backgroundColor: colors.primary, borderColor: colors.primary },
-  opcionDeshabilitada: { opacity: 0.45 },
-  opcionTitulo: { fontSize: 15, fontWeight: '600', color: colors.text },
-  opcionDetalle: { fontSize: 12, color: colors.textMuted },
-  textoActivo: { color: colors.surface },
-  boton: {
-    backgroundColor: colors.primary,
-    borderRadius: 10,
-    paddingVertical: 13,
-    alignItems: 'center',
-  },
-  botonSecundario: { backgroundColor: colors.surface, borderColor: colors.primary, borderWidth: 1 },
-  botonPeligro: { backgroundColor: colors.accent },
-  botonDeshabilitado: { opacity: 0.5 },
-  botonTexto: { color: colors.surface, fontWeight: '700', fontSize: 16 },
-  botonTextoSecundario: { color: colors.primary },
-});
+function crearEstilos(colores: Colores) {
+  return StyleSheet.create({
+    campo: { gap: 6 },
+    etiqueta: { fontSize: 14, fontWeight: '600', color: colores.text },
+    input: {
+      backgroundColor: colores.surface,
+      borderColor: colores.border,
+      borderWidth: 1,
+      borderRadius: 10,
+      paddingHorizontal: 12,
+      paddingVertical: 10,
+      fontSize: 16,
+      color: colores.text,
+    },
+    ayuda: { fontSize: 12, color: colores.textMuted },
+    filaPassword: { justifyContent: 'center' },
+    inputPassword: { paddingRight: 46 },
+    ojo: { position: 'absolute', right: 12 },
+    opciones: { gap: 8 },
+    opcion: {
+      backgroundColor: colores.surface,
+      borderColor: colores.border,
+      borderWidth: 1,
+      borderRadius: 10,
+      padding: 12,
+    },
+    opcionActiva: { backgroundColor: colores.primary, borderColor: colores.primary },
+    opcionDeshabilitada: { opacity: 0.45 },
+    opcionTitulo: { fontSize: 15, fontWeight: '600', color: colores.text },
+    opcionDetalle: { fontSize: 12, color: colores.textMuted },
+    textoActivo: { color: colores.onPrimary },
+    boton: {
+      backgroundColor: colores.primary,
+      borderRadius: 10,
+      paddingVertical: 13,
+      alignItems: 'center',
+    },
+    botonSecundario: {
+      backgroundColor: colores.surface,
+      borderColor: colores.primary,
+      borderWidth: 1,
+    },
+    botonPeligro: { backgroundColor: colores.peligro },
+    botonDeshabilitado: { opacity: 0.5 },
+    botonTexto: { color: colores.onPrimary, fontWeight: '700', fontSize: 16 },
+    botonTextoSecundario: { color: colores.primary },
+    botonTextoPeligro: { color: colores.onPeligro },
+  });
+}

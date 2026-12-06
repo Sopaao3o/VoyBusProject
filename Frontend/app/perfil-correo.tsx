@@ -1,5 +1,5 @@
 import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { textoDeError } from '../src/api/client';
@@ -13,8 +13,9 @@ import type { Perfil } from '../src/api/tipos';
 import { CajaError, Cargando, ErrorMensaje } from '../src/components/Estados';
 import { Aviso } from '../src/components/Etiquetas';
 import { Boton, Campo } from '../src/components/Formulario';
+import { usePreferencias } from '../src/session/PreferenciasContext';
 import { useUsuario } from '../src/session/UsuarioContext';
-import { colors } from '../src/theme/colors';
+import type { Colores } from '../src/theme/colors';
 
 const CORREO_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -23,6 +24,8 @@ const CORREO_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export default function PerfilCorreoScreen() {
   const router = useRouter();
   const { usuario, actualizarUsuario } = useUsuario();
+  const { colores } = usePreferencias();
+  const styles = useMemo(() => crearEstilos(colores), [colores]);
   const puedeConfigurar = usuario?.rol === 'pasajero' && usuario.tipo_acceso !== 'invitado';
 
   const [perfil, setPerfil] = useState<Perfil | null>(null);
@@ -155,7 +158,11 @@ export default function PerfilCorreoScreen() {
 
   if (paso === 'correo') {
     return (
-      <ScrollView contentContainerStyle={styles.contenido} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        style={{ backgroundColor: colores.background }}
+        contentContainerStyle={styles.contenido}
+        keyboardShouldPersistTaps="handled"
+      >
         <Text style={styles.titulo}>Cambia tu correo electrónico</Text>
         <Text style={styles.ayuda}>
           Te enviaremos un código de 6 dígitos al correo nuevo. Tu correo actual seguirá activo
@@ -191,7 +198,11 @@ export default function PerfilCorreoScreen() {
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.contenido} keyboardShouldPersistTaps="handled">
+    <ScrollView
+      style={{ backgroundColor: colores.background }}
+      contentContainerStyle={styles.contenido}
+      keyboardShouldPersistTaps="handled"
+    >
       <Text style={styles.titulo}>Verifica tu correo nuevo</Text>
       <Text style={styles.ayuda}>
         Enviamos un código de 6 dígitos a {correo}. Ingrésalo para reemplazar tu correo actual. El
@@ -231,19 +242,21 @@ export default function PerfilCorreoScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  contenido: { padding: 16, gap: 14, paddingBottom: 40 },
-  titulo: { fontSize: 20, fontWeight: '700', color: colors.text },
-  ayuda: { fontSize: 14, color: colors.textMuted },
-  aviso: { fontSize: 14, color: colors.primary, fontWeight: '600' },
-  actual: {
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderWidth: 1,
-    borderRadius: 10,
-    padding: 12,
-    gap: 2,
-  },
-  etiquetaActual: { fontSize: 12, fontWeight: '600', color: colors.textMuted },
-  correoActual: { fontSize: 15, fontWeight: '600', color: colors.text },
-});
+function crearEstilos(colores: Colores) {
+  return StyleSheet.create({
+    contenido: { padding: 16, gap: 14, paddingBottom: 40 },
+    titulo: { fontSize: 20, fontWeight: '700', color: colores.text },
+    ayuda: { fontSize: 14, color: colores.textMuted },
+    aviso: { fontSize: 14, color: colores.primary, fontWeight: '600' },
+    actual: {
+      backgroundColor: colores.surface,
+      borderColor: colores.border,
+      borderWidth: 1,
+      borderRadius: 10,
+      padding: 12,
+      gap: 2,
+    },
+    etiquetaActual: { fontSize: 12, fontWeight: '600', color: colores.textMuted },
+    correoActual: { fontSize: 15, fontWeight: '600', color: colores.text },
+  });
+}

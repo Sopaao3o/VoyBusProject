@@ -1,8 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
+import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { LineaFavorita, Paradero } from '../../api/tipos';
-import { colors } from '../../theme/colors';
+import { usePreferencias } from '../../session/PreferenciasContext';
+import type { Colores } from '../../theme/colors';
 import { InsigniaLinea } from '../Etiquetas';
 
 function BotonQuitar({
@@ -14,6 +16,8 @@ function BotonQuitar({
   onPress: () => void;
   deshabilitado: boolean;
 }) {
+  const { colores } = usePreferencias();
+  const styles = useMemo(() => crearEstilos(colores), [colores]);
   return (
     <Pressable
       onPress={onPress}
@@ -28,7 +32,7 @@ function BotonQuitar({
         deshabilitado && styles.deshabilitado,
       ]}
     >
-      <Ionicons name="trash-outline" size={20} color={colors.accent} />
+      <Ionicons name="trash-outline" size={20} color={colores.accent} />
     </Pressable>
   );
 }
@@ -43,6 +47,8 @@ export function FilaLineaFavorita({
   onQuitar: () => void;
   quitando: boolean;
 }) {
+  const { colores } = usePreferencias();
+  const styles = useMemo(() => crearEstilos(colores), [colores]);
   return (
     <View style={styles.fila}>
       <InsigniaLinea linea={linea} />
@@ -71,10 +77,12 @@ export function FilaParaderoFavorito({
   onQuitar: () => void;
   quitando: boolean;
 }) {
+  const { colores } = usePreferencias();
+  const styles = useMemo(() => crearEstilos(colores), [colores]);
   return (
     <View style={styles.fila}>
       <View style={styles.icono}>
-        <Ionicons name="location" size={18} color={colors.primary} />
+        <Ionicons name="location" size={18} color={colores.primary} />
       </View>
       <View style={styles.textos}>
         <Text style={styles.titulo}>{paradero.nombre}</Text>
@@ -89,30 +97,32 @@ export function FilaParaderoFavorito({
   );
 }
 
-const styles = StyleSheet.create({
-  fila: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderWidth: 1,
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-  },
-  textos: { flex: 1, gap: 2 },
-  titulo: { fontSize: 15, fontWeight: '600', color: colors.text },
-  detalle: { fontSize: 13, color: colors.textMuted },
-  icono: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: '#E8F0FC',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  quitar: { padding: 6, borderRadius: 8 },
-  presionado: { opacity: 0.6 },
-  deshabilitado: { opacity: 0.4 },
-});
+function crearEstilos(colores: Colores) {
+  return StyleSheet.create({
+    fila: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+      backgroundColor: colores.surface,
+      borderColor: colores.border,
+      borderWidth: 1,
+      borderRadius: 10,
+      paddingHorizontal: 12,
+      paddingVertical: 10,
+    },
+    textos: { flex: 1, gap: 2 },
+    titulo: { fontSize: 15, fontWeight: '600', color: colores.text },
+    detalle: { fontSize: 13, color: colores.textMuted },
+    icono: {
+      width: 36,
+      height: 36,
+      borderRadius: 18,
+      backgroundColor: colores.surfaceAlt,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    quitar: { padding: 6, borderRadius: 8 },
+    presionado: { opacity: 0.6 },
+    deshabilitado: { opacity: 0.4 },
+  });
+}

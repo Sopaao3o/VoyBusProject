@@ -1,7 +1,9 @@
+import { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { Linea } from '../api/tipos';
-import { colors } from '../theme/colors';
+import { usePreferencias } from '../session/PreferenciasContext';
+import type { Colores } from '../theme/colors';
 
 /** Código de la línea con su color (ej. "103"). */
 export function InsigniaLinea({ linea }: { linea: Pick<Linea, 'codigo' | 'color'> }) {
@@ -13,6 +15,8 @@ export function InsigniaLinea({ linea }: { linea: Pick<Linea, 'codigo' | 'color'
 }
 
 export function Aviso({ texto }: { texto: string }) {
+  const { colores } = usePreferencias();
+  const styles = useMemo(() => crearEstilos(colores), [colores]);
   return (
     <View style={styles.aviso}>
       <Text style={styles.avisoTexto}>{texto}</Text>
@@ -29,6 +33,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   insigniaTexto: { color: '#fff', fontWeight: '700', fontSize: 16 },
-  aviso: { backgroundColor: colors.warningBg, borderRadius: 8, padding: 10 },
-  avisoTexto: { color: colors.warning, fontSize: 14 },
 });
+
+function crearEstilos(colores: Colores) {
+  return StyleSheet.create({
+    aviso: { backgroundColor: colores.warningBg, borderRadius: 8, padding: 10 },
+    avisoTexto: { color: colores.warning, fontSize: 14 },
+  });
+}

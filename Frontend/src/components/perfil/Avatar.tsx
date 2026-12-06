@@ -1,6 +1,8 @@
+import { useMemo } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 
-import { colors } from '../../theme/colors';
+import { usePreferencias } from '../../session/PreferenciasContext';
+import type { Colores } from '../../theme/colors';
 
 /** Iniciales para el avatar cuando no hay foto: "Ana Pasajera" → "AP". */
 function iniciales(nombre: string) {
@@ -20,6 +22,8 @@ export function Avatar({
   foto: string | null;
   tamano?: number;
 }) {
+  const { colores } = usePreferencias();
+  const styles = useMemo(() => crearEstilos(colores), [colores]);
   const estilo = { width: tamano, height: tamano, borderRadius: tamano / 2 };
   return (
     <View
@@ -38,14 +42,16 @@ export function Avatar({
   );
 }
 
-const styles = StyleSheet.create({
-  marco: {
-    backgroundColor: colors.background,
-    borderColor: colors.border,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-  },
-  iniciales: { color: colors.primary, fontWeight: '700' },
-});
+function crearEstilos(colores: Colores) {
+  return StyleSheet.create({
+    marco: {
+      backgroundColor: colores.surfaceAlt,
+      borderColor: colores.border,
+      borderWidth: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      overflow: 'hidden',
+    },
+    iniciales: { color: colores.primary, fontWeight: '700' },
+  });
+}

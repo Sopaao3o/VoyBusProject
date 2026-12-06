@@ -604,3 +604,60 @@ export interface EstadoRed {
   archivo: { generado_en: string | null; lineas: string[]; total_paraderos: number } | null;
   tarea: TareaGenerarRed;
 }
+
+// ───── ACC-06: preferencias de cuenta ─────
+
+export type Idioma = 'es' | 'en';
+export type Tema = 'claro' | 'oscuro' | 'automatico';
+export type TipoNotificacion = 'avisos_parada' | 'estado_viaje' | 'cambios_servicio' | 'novedades';
+export type ClavePrivacidad = 'mostrar_actividad';
+
+/** Preferencias de la cuenta tal como las devuelve la API. */
+export interface Preferencias {
+  idioma: Idioma;
+  tema: Tema;
+  notificaciones: Record<TipoNotificacion, boolean>;
+  privacidad: Record<ClavePrivacidad, boolean>;
+  actualizado_en: string | null;
+}
+
+export interface OpcionIdioma {
+  valor: Idioma;
+  nombre: string;
+}
+
+export interface OpcionTema {
+  valor: Tema;
+  nombre: string;
+  descripcion: string;
+}
+
+export interface OpcionNotificacion {
+  tipo: TipoNotificacion;
+  nombre: string;
+  descripcion: string;
+  predeterminado: boolean;
+}
+
+export interface OpcionPrivacidad {
+  clave: ClavePrivacidad;
+  nombre: string;
+  descripcion: string;
+  predeterminado: boolean;
+}
+
+/** Catálogo de opciones que la app soporta (GET /preferencias/opciones). */
+export interface OpcionesPreferencias {
+  idiomas: OpcionIdioma[];
+  temas: OpcionTema[];
+  notificaciones: OpcionNotificacion[];
+  privacidad: OpcionPrivacidad[];
+}
+
+/** Cambio parcial: lo que no se envía conserva su valor. */
+export interface ActualizarPreferenciasBody {
+  idioma?: Idioma;
+  tema?: Tema;
+  notificaciones?: Partial<Record<TipoNotificacion, boolean>>;
+  privacidad?: Partial<Record<ClavePrivacidad, boolean>>;
+}

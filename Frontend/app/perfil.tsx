@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { useFocusEffect, usePreventRemove, useRouter } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { textoDeError } from '../src/api/client';
@@ -18,8 +18,9 @@ import { Aviso } from '../src/components/Etiquetas';
 import { Boton, Campo } from '../src/components/Formulario';
 import { Avatar } from '../src/components/perfil/Avatar';
 import { FilaLineaFavorita, FilaParaderoFavorito } from '../src/components/perfil/Favoritos';
+import { usePreferencias } from '../src/session/PreferenciasContext';
 import { useUsuario } from '../src/session/UsuarioContext';
-import { colors } from '../src/theme/colors';
+import type { Colores } from '../src/theme/colors';
 
 // ACC-05: alias único, sin espacios y de hasta 15 caracteres alfanuméricos.
 const ALIAS_VALIDO = /^[A-Za-z0-9]{1,15}$/;
@@ -31,6 +32,8 @@ const FOTO_MAX_BYTES = 2 * 1024 * 1024;
 export default function PerfilScreen() {
   const router = useRouter();
   const { usuario, actualizarUsuario } = useUsuario();
+  const { colores } = usePreferencias();
+  const styles = useMemo(() => crearEstilos(colores), [colores]);
   const puedeConfigurar = usuario?.rol === 'pasajero' && usuario.tipo_acceso !== 'invitado';
 
   const [perfil, setPerfil] = useState<Perfil | null>(null);
@@ -308,7 +311,11 @@ export default function PerfilScreen() {
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.contenido} keyboardShouldPersistTaps="handled">
+    <ScrollView
+      style={{ backgroundColor: colores.background }}
+      contentContainerStyle={styles.contenido}
+      keyboardShouldPersistTaps="handled"
+    >
       <View style={styles.encabezado}>
         <Avatar nombre={nombre || perfil.nombre} foto={foto} />
         <View style={styles.encabezadoTextos}>
@@ -390,7 +397,7 @@ export default function PerfilScreen() {
       <Text style={styles.subtitulo}>Correo electrónico</Text>
       <View style={styles.caja}>
         <View style={styles.cajaFila}>
-          <Ionicons name="mail-outline" size={20} color={colors.primary} />
+          <Ionicons name="mail-outline" size={20} color={colores.primary} />
           <View style={styles.cajaTextos}>
             <Text style={styles.dato}>{perfil.correo ?? 'Sin correo electrónico'}</Text>
             <Text style={styles.detalle}>
@@ -429,7 +436,7 @@ export default function PerfilScreen() {
       </Text>
 
       {cargandoFavoritos && lineas.length === 0 && paraderos.length === 0 ? (
-        <ActivityIndicator color={colors.primary} style={styles.cargando} />
+        <ActivityIndicator color={colores.primary} style={styles.cargando} />
       ) : (
         <>
           <Text style={styles.grupoFavoritos}>Líneas favoritas</Text>
@@ -470,41 +477,43 @@ export default function PerfilScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  contenido: { padding: 16, gap: 14, paddingBottom: 40 },
-  encabezado: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 16,
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderWidth: 1,
-    borderRadius: 12,
-    padding: 16,
-  },
-  encabezadoTextos: { flex: 1, gap: 2 },
-  encabezadoNombre: { fontSize: 20, fontWeight: '700', color: colors.text },
-  encabezadoDetalle: { fontSize: 14, color: colors.textMuted },
-  vistaPrevia: { fontSize: 12, color: colors.warning, fontWeight: '600', marginTop: 2 },
-  subtitulo: { fontSize: 16, fontWeight: '700', color: colors.text, marginTop: 6 },
-  ayuda: { fontSize: 14, color: colors.textMuted },
-  ayudaFoto: { fontSize: 12, color: colors.textMuted },
-  errorCampo: { fontSize: 12, color: colors.accent, fontWeight: '600' },
-  filaFoto: { flexDirection: 'row', gap: 10 },
-  caja: {
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderWidth: 1,
-    borderRadius: 12,
-    padding: 14,
-    gap: 12,
-  },
-  cajaFila: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  cajaTextos: { flex: 1, gap: 2 },
-  dato: { fontSize: 15, fontWeight: '600', color: colors.text },
-  detalle: { fontSize: 13, color: colors.textMuted },
-  grupoFavoritos: { fontSize: 14, fontWeight: '700', color: colors.text, marginTop: 4 },
-  listaFavoritos: { gap: 8 },
-  vacio: { fontSize: 14, color: colors.textMuted, fontStyle: 'italic' },
-  cargando: { marginVertical: 12 },
-});
+function crearEstilos(colores: Colores) {
+  return StyleSheet.create({
+    contenido: { padding: 16, gap: 14, paddingBottom: 40 },
+    encabezado: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 16,
+      backgroundColor: colores.surface,
+      borderColor: colores.border,
+      borderWidth: 1,
+      borderRadius: 12,
+      padding: 16,
+    },
+    encabezadoTextos: { flex: 1, gap: 2 },
+    encabezadoNombre: { fontSize: 20, fontWeight: '700', color: colores.text },
+    encabezadoDetalle: { fontSize: 14, color: colores.textMuted },
+    vistaPrevia: { fontSize: 12, color: colores.warning, fontWeight: '600', marginTop: 2 },
+    subtitulo: { fontSize: 16, fontWeight: '700', color: colores.text, marginTop: 6 },
+    ayuda: { fontSize: 14, color: colores.textMuted },
+    ayudaFoto: { fontSize: 12, color: colores.textMuted },
+    errorCampo: { fontSize: 12, color: colores.accent, fontWeight: '600' },
+    filaFoto: { flexDirection: 'row', gap: 10 },
+    caja: {
+      backgroundColor: colores.surface,
+      borderColor: colores.border,
+      borderWidth: 1,
+      borderRadius: 12,
+      padding: 14,
+      gap: 12,
+    },
+    cajaFila: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+    cajaTextos: { flex: 1, gap: 2 },
+    dato: { fontSize: 15, fontWeight: '600', color: colores.text },
+    detalle: { fontSize: 13, color: colores.textMuted },
+    grupoFavoritos: { fontSize: 14, fontWeight: '700', color: colores.text, marginTop: 4 },
+    listaFavoritos: { gap: 8 },
+    vacio: { fontSize: 14, color: colores.textMuted, fontStyle: 'italic' },
+    cargando: { marginVertical: 12 },
+  });
+}

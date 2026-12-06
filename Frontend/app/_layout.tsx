@@ -5,6 +5,7 @@ import { useEffect } from 'react';
 import { AvisoParada } from '../src/components/AvisoParada';
 import { AlertasParadaProvider } from '../src/session/AlertasParada';
 import { GpsConductorProvider } from '../src/session/GpsConductor';
+import { PreferenciasProvider, usePreferencias } from '../src/session/PreferenciasContext';
 import { UsuarioProvider, useUsuario } from '../src/session/UsuarioContext';
 import { colors } from '../src/theme/colors';
 
@@ -18,6 +19,7 @@ const PANTALLAS_PRIVADAS = [
   'dos-factores',
   'perfil',
   'perfil-correo',
+  'preferencias',
   'viajar',
   'admin',
 ];
@@ -27,6 +29,7 @@ function Navegacion() {
   const router = useRouter();
   const segmentos = useSegments() as string[];
   const { usuario, cargando } = useUsuario();
+  const { colores } = usePreferencias();
   const [primero, segundo] = segmentos;
 
   // Sin sesión (se cerró o expiró) no se puede seguir en una pantalla privada ni volver a ella
@@ -45,8 +48,10 @@ function Navegacion() {
     <>
       <Stack
         screenOptions={{
-          headerStyle: { backgroundColor: colors.primary },
-          headerTintColor: colors.surface,
+          headerStyle: { backgroundColor: colores.header },
+          headerTintColor: colores.headerText,
+          // El fondo se mantiene en la paleta clara para las pantallas que todavía usan
+          // colores fijos; las pantallas de cuenta y preferencias pintan el suyo.
           contentStyle: { backgroundColor: colors.background },
         }}
       >
@@ -63,6 +68,7 @@ function Navegacion() {
         <Stack.Screen name="dos-factores" options={{ title: 'Verificación en dos pasos' }} />
         <Stack.Screen name="perfil" options={{ title: 'Mi perfil' }} />
         <Stack.Screen name="perfil-correo" options={{ title: 'Cambiar correo' }} />
+        <Stack.Screen name="preferencias" options={{ title: 'Preferencias' }} />
         {/* Pantallas con mapa: sin barra superior, con botón flotante para volver. */}
         <Stack.Screen name="linea/[id]" options={{ title: 'Línea', headerShown: false }} />
         <Stack.Screen name="paradero/[id]" options={{ title: 'Paradero', headerShown: false }} />
@@ -86,12 +92,14 @@ function Navegacion() {
 export default function RootLayout() {
   return (
     <UsuarioProvider>
-      <GpsConductorProvider>
-        <AlertasParadaProvider>
-          <StatusBar style="light" />
-          <Navegacion />
-        </AlertasParadaProvider>
-      </GpsConductorProvider>
+      <PreferenciasProvider>
+        <GpsConductorProvider>
+          <AlertasParadaProvider>
+            <StatusBar style="light" />
+            <Navegacion />
+          </AlertasParadaProvider>
+        </GpsConductorProvider>
+      </PreferenciasProvider>
     </UsuarioProvider>
   );
 }
