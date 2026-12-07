@@ -103,6 +103,17 @@ export default function CuentaScreen() {
                 paraderos favoritos.
               </Text>
               <Boton titulo="Configurar perfil" onPress={() => router.push('/perfil')} />
+
+              <Text style={styles.subtitulo}>Historial personal</Text>
+              <Text style={styles.ayuda}>
+                Revisa tus viajes vinculados y las paradas que solicitaste, del más reciente al más
+                antiguo, con el estado final de cada solicitud.
+              </Text>
+              <Boton
+                titulo="Ver mi historial"
+                variante="secundario"
+                onPress={() => router.push('/historial')}
+              />
             </>
           )}
 

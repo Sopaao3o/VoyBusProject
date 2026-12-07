@@ -9,8 +9,13 @@ export function hoyLocal() {
   return `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}`;
 }
 
-export const fechaValida = (texto: string) =>
-  /^\d{4}-\d{2}-\d{2}$/.test(texto) && !Number.isNaN(new Date(`${texto}T00:00:00`).getTime());
+export function fechaValida(texto: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(texto)) return false;
+  const fecha = new Date(`${texto}T00:00:00`);
+  if (Number.isNaN(fecha.getTime())) return false;
+  // Rechaza días que no existen (por ejemplo, 2026-02-31, que Date ajustaría a marzo).
+  return `${fecha.getFullYear()}-${dos(fecha.getMonth() + 1)}-${dos(fecha.getDate())}` === texto;
+}
 
 export const horaValida = (texto: string) => /^([01]\d|2[0-3]):[0-5]\d$/.test(texto);
 
@@ -33,6 +38,12 @@ export function fechaLocal(iso: string) {
 export function fechaHora(iso: string) {
   const d = new Date(iso);
   return `${DIAS[d.getDay()]} ${dos(d.getDate())}-${dos(d.getMonth() + 1)} · ${horaLocal(iso)}`;
+}
+
+/** "jue 10-12-2026 · 08:00", para registros que pueden ser de otro año. */
+export function fechaHoraConAnio(iso: string) {
+  const d = new Date(iso);
+  return `${DIAS[d.getDay()]} ${dos(d.getDate())}-${dos(d.getMonth() + 1)}-${d.getFullYear()} · ${horaLocal(iso)}`;
 }
 
 /** "08:00 – 16:00". */

@@ -20,6 +20,7 @@ const PANTALLAS_PRIVADAS = [
   'perfil',
   'perfil-correo',
   'preferencias',
+  'historial',
   'viajar',
   'admin',
 ];
@@ -51,7 +52,7 @@ function Navegacion() {
           headerStyle: { backgroundColor: colores.header },
           headerTintColor: colores.headerText,
           // El fondo se mantiene en la paleta clara para las pantallas que todavía usan
-          // colores fijos; las pantallas de cuenta y preferencias pintan el suyo.
+          // colores fijos; las pantallas de cuenta, perfil, preferencias e historial pintan el suyo.
           contentStyle: { backgroundColor: colors.background },
         }}
       >
@@ -69,6 +70,8 @@ function Navegacion() {
         <Stack.Screen name="perfil" options={{ title: 'Mi perfil' }} />
         <Stack.Screen name="perfil-correo" options={{ title: 'Cambiar correo' }} />
         <Stack.Screen name="preferencias" options={{ title: 'Preferencias' }} />
+        <Stack.Screen name="historial/index" options={{ title: 'Historial personal' }} />
+        <Stack.Screen name="historial/[id]" options={{ title: 'Detalle del viaje' }} />
         {/* Pantallas con mapa: sin barra superior, con botón flotante para volver. */}
         <Stack.Screen name="linea/[id]" options={{ title: 'Línea', headerShown: false }} />
         <Stack.Screen name="paradero/[id]" options={{ title: 'Paradero', headerShown: false }} />

@@ -661,3 +661,88 @@ export interface ActualizarPreferenciasBody {
   notificaciones?: Partial<Record<TipoNotificacion, boolean>>;
   privacidad?: Partial<Record<ClavePrivacidad, boolean>>;
 }
+
+// ───── ACC-07: historial personal ─────
+
+/** Línea tal como quedó guardada en un registro del historial (puede estar desactivada). */
+export interface LineaHistorial {
+  id: number;
+  codigo: string;
+  nombre: string;
+  color: string;
+  estado_servicio: EstadoLinea;
+}
+
+export interface RecorridoHistorial {
+  id: number;
+  sentido: Sentido;
+  activo: boolean;
+}
+
+/** Paradero solicitado en el historial; no incluye coordenadas. */
+export interface ParaderoHistorial {
+  id: number;
+  codigo: string;
+  nombre: string;
+  activo: boolean;
+  orden: number | null;
+}
+
+export type MotivoCierreSolicitud =
+  'paradero_superado' | 'viaje_finalizado' | 'pasajero_desvinculado';
+
+export interface SolicitudHistorial {
+  id: number;
+  estado: EstadoSolicitud;
+  estado_texto: string;
+  motivo_cierre: MotivoCierreSolicitud | null;
+  motivo_cierre_texto: string | null;
+  creada_en: string;
+  cerrada_en: string | null;
+  paradero: ParaderoHistorial | null;
+  /** Recuerda que el paradero es el solicitado, no una bajada confirmada. */
+  nota: string;
+}
+
+export interface VinculacionHistorial {
+  creada_en: string;
+  terminada_en: string | null;
+  motivo_termino: 'desvinculado' | 'viaje_finalizado' | null;
+  motivo_termino_texto: string | null;
+  activa: boolean;
+}
+
+/** Un viaje vinculado de la cuenta, con todas sus solicitudes de parada. */
+export interface RegistroHistorial {
+  id: number;
+  fecha: string;
+  linea: LineaHistorial;
+  recorrido: RecorridoHistorial;
+  paradero_solicitado: ParaderoHistorial | null;
+  solicitud: SolicitudHistorial | null;
+  solicitudes: SolicitudHistorial[];
+  total_solicitudes: number;
+  vinculacion: VinculacionHistorial;
+  aclaracion: string;
+}
+
+export interface ViajeHistorial {
+  id: number;
+  estado: string;
+  inicio_planificado: string;
+  termino_planificado: string;
+  inicio_real: string | null;
+  termino_real: string | null;
+  ultimo_orden_superado: number;
+}
+
+export interface HistorialDetalle extends RegistroHistorial {
+  viaje: ViajeHistorial;
+  vehiculo: { id: number; identificador: string; patente: string } | null;
+}
+
+/** Filtros de GET /historial; la fecha es un día local AAAA-MM-DD. */
+export interface FiltrosHistorial {
+  fecha?: string;
+  linea_id?: number;
+}

@@ -118,6 +118,13 @@ Cuentas de ejemplo (`npm run db:reset` en el backend), todas con la contraseña 
   el teléfono bloquea las notificaciones, la pantalla lo detecta y explica cómo habilitarlas en
   los ajustes del sistema. La privacidad parte con la actividad no compartida y el botón
   **Restablecer preferencias** vuelve a los valores seguros.
+- **Historial personal (ACC-07):** desde **Tu cuenta**, el pasajero registrado revisa sus viajes
+  vinculados y las solicitudes de parada, del más reciente al más antiguo. Cada registro muestra
+  fecha, línea, recorrido, paradero solicitado y el estado final de la solicitud con su motivo de
+  cierre; se puede filtrar por fecha local o por línea y abrir el detalle con el viaje, el
+  vehículo y todas las solicitudes. El paradero se presenta siempre como **solicitado**, nunca
+  como una bajada confirmada. Desactivar una línea, un recorrido o un paradero no borra los
+  registros anteriores.
 
 ## Estructura
 
@@ -139,6 +146,7 @@ Frontend/
 │   ├── perfil.tsx              # ACC-05: configurar perfil y favoritos
 │   ├── perfil-correo.tsx       # ACC-05: cambiar el correo con verificación
 │   ├── preferencias.tsx        # ACC-06: idioma, tema, notificaciones y privacidad
+│   ├── historial/              # ACC-07: historial personal (lista y detalle)
 │   ├── linea/[id].tsx          # RED-01: recorrido de la línea dibujado en el mapa
 │   ├── paradero/[id].tsx       # RED-02: paradero en el mapa con sus líneas
 │   ├── turno/                  # ADM-03: detalle y formulario de turnos
@@ -151,7 +159,8 @@ Frontend/
 │   ├── components/             # piezas reutilizables (formularios, estados, etiquetas)
 │   │   ├── mapa/               # mapa, marcadores, panel deslizable y botones flotantes
 │   │   ├── perfil/             # avatar y filas de favoritos (ACC-05)
-│   │   └── preferencias/       # opciones e interruptores de ACC-06
+│   │   ├── preferencias/       # opciones e interruptores de ACC-06
+│   │   └── historial/          # tarjeta del viaje y solicitudes de ACC-07
 │   ├── session/                # sesión (UsuarioContext), preferencias y tema (ACC-06) y GPS del conductor (GpsConductor)
 │   ├── hooks/                  # useApi, useBusqueda, useFavoritos, useMiUbicacion, usePantallaMapa...
 │   ├── theme/colors.ts         # paletas clara y oscura de VoyBus
@@ -169,6 +178,7 @@ Frontend/
 | ACC-04    | Recuperar la contraseña y cambiarla desde la cuenta                                                                                                          |
 | ACC-05    | Configurar perfil: nombre, alias, foto con vista previa, correo verificado y favoritos (líneas y paraderos)                                                  |
 | ACC-06    | Preferencias de cuenta: idioma, tema claro/oscuro/automático, notificaciones por tipo y privacidad, con cambios inmediatos y permiso del teléfono            |
+| ACC-07    | Historial personal: viajes vinculados y solicitudes de parada, filtros por fecha o línea y detalle del viaje, siempre como parada solicitada                 |
 | RED-01    | Mapa de inicio (lista de líneas) y detalle con el recorrido en el mapa, sentido, días y horarios                                                             |
 | RED-02    | Paraderos en el mapa y en el panel (con favoritos); detalle: líneas, sentidos y favorito                                                                     |
 | VIA-01    | Subir a una micro: escanear el QR o escribir el código, confirmar y bajarse                                                                                  |
@@ -186,5 +196,5 @@ Frontend/
 - El recorrido se dibuja con líneas rectas entre paraderos, no por las calles.
 - Los textos de la app están en español; el idioma elegido en ACC-06 se guarda en la cuenta para
   cuando se agreguen las traducciones.
-- El tema claro/oscuro se aplica a la navegación y a las pantallas de cuenta, perfil y
-  preferencias; las demás pantallas de datos conservan la paleta clara por ahora.
+- El tema claro/oscuro se aplica a la navegación y a las pantallas de cuenta, perfil,
+  preferencias e historial; las demás pantallas de datos conservan la paleta clara por ahora.
