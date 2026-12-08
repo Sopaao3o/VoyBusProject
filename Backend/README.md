@@ -25,7 +25,7 @@ Comprobar: <http://localhost:3000/api/health> y <http://localhost:3000/api/v1/li
 | `npm run db:migrar`            | Aplica las migraciones pendientes                              |
 | `npm run db:reset`             | Borra la base, aplica las migraciones y carga datos de ejemplo |
 | `npm run catalogo:antofagasta` | Genera el catálogo de líneas reales de Antofagasta             |
-| `npm test`                     | Ejecuta las pruebas automáticas (239)                          |
+| `npm test`                     | Ejecuta las pruebas automáticas (260)                          |
 | `npm run lint`                 | Revisa el código con ESLint                                    |
 | `npm run format`               | Da formato a todos los archivos con Prettier                   |
 | `npm run format:check`         | Comprueba el formato sin modificar nada                        |
@@ -53,6 +53,7 @@ Backend/
 │   │   ├── perfil/             # ACC-05: perfil, foto y cambio de correo verificado
 │   │   ├── preferencias/       # ACC-06: idioma, tema, notificaciones y privacidad
 │   │   ├── historial/          # ACC-07: viajes vinculados y solicitudes anteriores
+│   │   ├── flota/              # ADM-02: conductores y vehículos
 │   │   ├── turnos/             # ADM-03
 │   │   ├── conductor/          # VEH-03
 │   │   ├── ubicacion/          # VEH-01 GPS, RED-03 vehículos, ADM-04 monitoreo, simulador de flota
@@ -496,6 +497,36 @@ Requieren `Authorization: Bearer <token>`. Los invitados responden `403 CUENTA_I
 | `DELETE /api/v1/favoritos/lineas/:id`    | La quita de los favoritos (si no estaba, tampoco falla). |
 
 ACC-05 usa estos endpoints desde el perfil para consultar y quitar los accesos frecuentes.
+
+### Gestión de conductores y vehículos (ADM-02) · administrador
+
+| Método y ruta                                          | Descripción                                                                       |
+| ------------------------------------------------------ | --------------------------------------------------------------------------------- |
+| `GET /api/v1/admin/flota/conductores`                  | Conductores con su estado de cuenta; filtros `q` y `estado`.                      |
+| `POST /api/v1/admin/flota/conductores`                 | Registra un conductor con contraseña inicial.                                     |
+| `GET /api/v1/admin/flota/conductores/:id`              | Detalle de un conductor.                                                          |
+| `PUT /api/v1/admin/flota/conductores/:id`              | Edita nombre, identificador o datos de contacto.                                  |
+| `PUT /api/v1/admin/flota/conductores/:id/habilitacion` | Habilita o deshabilita la cuenta: `{ "habilitado": true \| false }`.              |
+| `GET /api/v1/admin/flota/vehiculos`                    | Vehículos con estado operativo e incidencias; filtros `q`, estado y habilitación. |
+| `POST /api/v1/admin/flota/vehiculos`                   | Registra un vehículo.                                                             |
+| `GET /api/v1/admin/flota/vehiculos/:id`                | Detalle con `historial_estados` e `incidencias`.                                  |
+| `PUT /api/v1/admin/flota/vehiculos/:id`                | Edita identificador, patente o capacidad.                                         |
+| `PUT /api/v1/admin/flota/vehiculos/:id/estado`         | Cambia el estado operativo; exige `motivo`.                                       |
+| `PUT /api/v1/admin/flota/vehiculos/:id/habilitacion`   | Habilita o deshabilita el vehículo para nuevas asignaciones.                      |
+
+Reglas:
+
+- El identificador de cada conductor y la patente de cada vehículo no se repiten (se comparan sin
+  distinguir mayúsculas). El correo y el teléfono tampoco pueden pertenecer a otra cuenta.
+- La contraseña inicial del conductor sigue las reglas de ACC-01 (8 a 15 caracteres, con mayúscula,
+  minúscula, número y símbolo). La edición no la cambia.
+- Deshabilitar un conductor le quita el acceso de inmediato (`403 CUENTA_DESHABILITADA`), y solo los
+  conductores habilitados pueden recibir turnos (ADM-03).
+- El estado operativo (`operativo`, `operativo_con_observaciones`, `en_mantenimiento`,
+  `fuera_de_servicio`) solo se cambia por su ruta propia: cada cambio guarda fecha, responsable y
+  motivo en el historial. Un vehículo deshabilitado o no operativo no se asigna a turnos nuevos.
+- El detalle del vehículo reúne el historial de estados y las incidencias que informaron los
+  conductores, para que el administrador pueda revisarlas.
 
 ### Gestión de turnos (ADM-03) · administrador
 

@@ -25,6 +25,9 @@ const { createFavoritosRoutes } = require('./modules/favoritos/favoritos.routes'
 const { createTurnosService } = require('./modules/turnos/turnos.service');
 const { createTurnosController } = require('./modules/turnos/turnos.controller');
 const { createTurnosRoutes } = require('./modules/turnos/turnos.routes');
+const { createFlotaService } = require('./modules/flota/flota.service');
+const { createFlotaController } = require('./modules/flota/flota.controller');
+const { createFlotaRoutes } = require('./modules/flota/flota.routes');
 const { createConductorService } = require('./modules/conductor/conductor.service');
 const { createConductorController } = require('./modules/conductor/conductor.controller');
 const {
@@ -116,6 +119,11 @@ function createApp({
     '/favoritos',
     autenticar,
     createFavoritosRoutes(createFavoritosController(createFavoritosService(models))),
+  );
+  v1.use(
+    '/admin/flota',
+    autenticar,
+    createFlotaRoutes(createFlotaController(createFlotaService(models, { ahora }))),
   );
   v1.use(
     '/admin',
