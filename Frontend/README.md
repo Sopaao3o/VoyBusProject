@@ -100,6 +100,13 @@ Cuentas de ejemplo (`npm run db:reset` en el backend), todas con la contraseña 
   sus recorridos de ida y vuelta (días, horarios, activo y paraderos en orden, con vista previa
   en el mapa) y los paraderos (código, nombre, activo y ubicación, que se marca tocando el mapa o
   arrastrando el marcador). Con viajes en curso, la app explica qué no se puede cambiar todavía.
+- **Gestión de conductores y vehículos (ADM-02):** la pestaña **Flota** reúne conductores,
+  vehículos e incidencias, con búsqueda y filtros. El administrador registra y edita conductores
+  (identificador único, correo o teléfono y contraseña inicial con las reglas de ACC-01), los
+  habilita o deshabilita (deshabilitado pierde el acceso de inmediato y no recibe turnos nuevos) y
+  consulta sus datos de contacto. En vehículos registra identificador, patente única y capacidad,
+  cambia el estado operativo con un motivo obligatorio (cada cambio conserva fecha, responsable y
+  motivo), los habilita para turnos nuevos y revisa su QR, historial e incidencias.
 - Los términos y la política de privacidad (`app/terminos.tsx`) son un borrador pendiente de
   aprobación del cliente.
 - La verificación en dos pasos usa una aplicación autenticadora (Google Authenticator, Authy...).
@@ -150,9 +157,9 @@ Frontend/
 │   ├── linea/[id].tsx          # RED-01: recorrido de la línea dibujado en el mapa
 │   ├── paradero/[id].tsx       # RED-02: paradero en el mapa con sus líneas
 │   ├── turno/                  # ADM-03: detalle y formulario de turnos
-│   ├── admin/                  # ADM-01: editar líneas, recorridos y paraderos
+│   ├── admin/                  # ADM-01/ADM-02: líneas, recorridos, paraderos y conductores
 │   ├── conductor/              # VEH-03: turno del conductor y solicitudes de parada
-│   ├── vehiculo/[id].tsx       # VEH-03: historial de estados e incidencias (administrador)
+│   ├── vehiculo/[id].tsx       # ADM-02/VEH-03: vehículo, estado, QR, historial e incidencias
 │   └── viaje/[id].tsx          # VIA-02: elegir destino y solicitar parada
 ├── src/
 │   ├── api/                    # cliente de la API y una función por consulta
@@ -189,6 +196,7 @@ Frontend/
 | VEH-02    | Aviso de parada al conductor (franja, vibración y sonido) y paradas pendientes en orden                                                                      |
 | VEH-01    | Turno del conductor: comparte el GPS durante el viaje y muestra señal, última hora y siguiente paradero                                                      |
 | ADM-01    | Pestaña Red: crear, editar y activar o desactivar líneas, recorridos y paraderos                                                                             |
+| ADM-02    | Pestaña Flota: registrar, editar y habilitar conductores y vehículos; estados con motivo e historial, QR e incidencias                                       |
 | ADM-03    | Pestaña Turnos: lista, creación, modificación y margen de tolerancia                                                                                         |
 
 ## Pendiente

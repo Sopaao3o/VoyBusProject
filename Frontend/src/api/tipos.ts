@@ -394,6 +394,93 @@ export interface CambioEstadoVehiculo {
   fecha: string;
 }
 
+// ───── ADM-02: conductores y vehículos (administrador) ─────
+
+export type EstadoCuentaConductor = 'habilitado' | 'deshabilitado';
+
+/** Conductor tal como lo devuelve /admin/flota/conductores. */
+export interface ConductorAdmin {
+  id: number;
+  nombre: string;
+  identificador: string | null;
+  correo: string | null;
+  telefono: string | null;
+  datos_contacto: string | null;
+  estado: EstadoCuentaConductor;
+  habilitado: boolean;
+  dos_factores_activo: boolean;
+  fecha_registro: string | null;
+}
+
+export interface ConductorNuevo {
+  nombre: string;
+  identificador: string;
+  correo?: string;
+  telefono?: string;
+  datos_contacto?: string;
+  password: string;
+  estado?: EstadoCuentaConductor;
+}
+
+/** Un campo omitido conserva su valor actual; la contraseña no se cambia al editar. */
+export interface ConductorCambios {
+  nombre?: string;
+  identificador?: string;
+  correo?: string;
+  telefono?: string;
+  datos_contacto?: string;
+}
+
+export interface FiltrosConductores {
+  q?: string;
+  estado?: EstadoCuentaConductor;
+}
+
+/** Vehículo del listado de ADM-02, con sus incidencias acumuladas. */
+export interface VehiculoAdmin {
+  id: number;
+  identificador: string;
+  patente: string;
+  capacidad: number;
+  estado_operativo: EstadoVehiculo;
+  habilitado: boolean;
+  /** Habilitado y con un estado que permite asignarlo a turnos nuevos. */
+  asignable: boolean;
+  total_incidencias: number;
+}
+
+export interface VehiculoAdminDetalle extends VehiculoAdmin {
+  historial_estados: CambioEstadoVehiculo[];
+  incidencias: Incidencia[];
+}
+
+export interface VehiculoNuevo {
+  identificador: string;
+  patente: string;
+  capacidad: number;
+  estado_operativo?: EstadoVehiculo;
+  habilitado?: boolean;
+}
+
+/** Un campo omitido conserva su valor actual; el estado y la habilitación tienen su ruta. */
+export interface VehiculoCambios {
+  identificador?: string;
+  patente?: string;
+  capacidad?: number;
+}
+
+export interface CambioEstadoVehiculoBody {
+  estado_operativo: EstadoVehiculo;
+  /** Obligatorio: explica por qué cambió el estado (3 a 500 caracteres). */
+  motivo: string;
+}
+
+export interface FiltrosVehiculos {
+  q?: string;
+  estado_operativo?: EstadoVehiculo;
+  habilitado?: boolean;
+}
+
 // ───── VEH-01: ubicación del vehículo ─────
 
 export type OrigenUbicacion = 'gps' | 'simulador';

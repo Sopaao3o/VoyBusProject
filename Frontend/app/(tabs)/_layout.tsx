@@ -62,7 +62,7 @@ export default function TabsLayout() {
           ),
         }}
       />
-      {/* VEH-03: incidencias y estado de los vehículos, solo para el administrador. */}
+      {/* ADM-02/VEH-03: conductores, vehículos e incidencias, solo para el administrador. */}
       <Tabs.Screen
         name="flota"
         options={{

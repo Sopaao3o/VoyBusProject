@@ -14,6 +14,7 @@ function useEstilos() {
 export function Campo({
   etiqueta,
   ayuda,
+  style,
   ...props
 }: { etiqueta: string; ayuda?: string } & TextInputProps) {
   const { colores } = usePreferencias();
@@ -22,7 +23,7 @@ export function Campo({
     <View style={styles.campo}>
       <Text style={styles.etiqueta}>{etiqueta}</Text>
       <TextInput
-        style={styles.input}
+        style={[styles.input, style]}
         placeholderTextColor={colores.textMuted}
         autoCapitalize="none"
         autoCorrect={false}
