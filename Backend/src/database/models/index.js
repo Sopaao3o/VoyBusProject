@@ -16,6 +16,7 @@ const definirTokenRevocado = require('./token-revocado');
 const definirFavorito = require('./favorito');
 const definirVinculacion = require('./vinculacion');
 const definirPreferenciaUsuario = require('./preferencia-usuario');
+const definirNotificacion = require('./notificacion');
 
 /** @param {import('sequelize').Sequelize} sequelize */
 function initModels(sequelize) {
@@ -36,6 +37,7 @@ function initModels(sequelize) {
   const Favorito = definirFavorito(sequelize);
   const Vinculacion = definirVinculacion(sequelize);
   const PreferenciaUsuario = definirPreferenciaUsuario(sequelize);
+  const Notificacion = definirNotificacion(sequelize);
 
   // Una línea tiene recorridos (ida y vuelta)
   Linea.hasMany(Recorrido, { foreignKey: 'linea_id', as: 'recorridos' });
@@ -83,6 +85,16 @@ function initModels(sequelize) {
   Usuario.hasOne(PreferenciaUsuario, { foreignKey: 'usuario_id', as: 'preferencias' });
   PreferenciaUsuario.belongsTo(Usuario, { foreignKey: 'usuario_id', as: 'usuario' });
 
+  // NTF-01: avisos del pasajero y el viaje o la línea que permiten consultarlos.
+  Notificacion.belongsTo(Usuario, { foreignKey: 'usuario_id', as: 'usuario' });
+  Notificacion.belongsTo(Viaje, { foreignKey: 'viaje_id', as: 'viaje' });
+  Notificacion.belongsTo(Linea, { foreignKey: 'linea_id', as: 'linea' });
+  Notificacion.belongsTo(SolicitudParada, {
+    foreignKey: 'solicitud_parada_id',
+    as: 'solicitud',
+  });
+  Notificacion.belongsTo(Incidencia, { foreignKey: 'incidencia_id', as: 'incidencia' });
+
   return {
     sequelize,
     Usuario,
@@ -102,6 +114,7 @@ function initModels(sequelize) {
     Favorito,
     Vinculacion,
     PreferenciaUsuario,
+    Notificacion,
   };
 }
 

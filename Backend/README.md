@@ -25,7 +25,7 @@ Comprobar: <http://localhost:3000/api/health> y <http://localhost:3000/api/v1/li
 | `npm run db:migrar`            | Aplica las migraciones pendientes                              |
 | `npm run db:reset`             | Borra la base, aplica las migraciones y carga datos de ejemplo |
 | `npm run catalogo:antofagasta` | Genera el catálogo de líneas reales de Antofagasta             |
-| `npm test`                     | Ejecuta las pruebas automáticas (260)                          |
+| `npm test`                     | Ejecuta las pruebas automáticas (268)                          |
 | `npm run lint`                 | Revisa el código con ESLint                                    |
 | `npm run format`               | Da formato a todos los archivos con Prettier                   |
 | `npm run format:check`         | Comprueba el formato sin modificar nada                        |
@@ -53,6 +53,7 @@ Backend/
 │   │   ├── perfil/             # ACC-05: perfil, foto y cambio de correo verificado
 │   │   ├── preferencias/       # ACC-06: idioma, tema, notificaciones y privacidad
 │   │   ├── historial/          # ACC-07: viajes vinculados y solicitudes anteriores
+│   │   ├── notificaciones/     # NTF-01: avisos del pasajero
 │   │   ├── flota/              # ADM-02: conductores y vehículos
 │   │   ├── turnos/             # ADM-03
 │   │   ├── conductor/          # VEH-03
@@ -472,6 +473,43 @@ Reglas:
   motivo: `paradero_superado`, `viaje_finalizado` o `pasajero_desvinculado`.
 - Un viaje sin solicitudes de parada igual aparece, con `solicitud: null` y
   `total_solicitudes: 0`.
+
+### Notificaciones al pasajero (NTF-01) · pasajero registrado o invitado
+
+Requiere `Authorization: Bearer <token>`. Los invitados reciben los avisos de su viaje actual;
+los avisos de líneas favoritas solo llegan a cuentas registradas.
+
+| Método y ruta                         | Descripción                                                  |
+| ------------------------------------- | ------------------------------------------------------------ |
+| `GET /api/v1/notificaciones`          | Bandeja del pasajero, del aviso más reciente al más antiguo. |
+| `GET /api/v1/notificaciones/:id`      | Un aviso propio, con el viaje o la línea relacionada.        |
+| `PATCH /api/v1/notificaciones/:id`    | Marca leído/no leído: `{ "leida": true \| false }`.          |
+| `PATCH /api/v1/notificaciones/leidas` | Marca todos los avisos de la cuenta como leídos.             |
+
+Filtros de `GET /notificaciones` (opcionales y combinables):
+
+| Query   | Formato / significado                                                                                     |
+| ------- | --------------------------------------------------------------------------------------------------------- |
+| `leida` | `true` o `false`; devuelve solo leídos o solo pendientes.                                                 |
+| `tipo`  | `parada_proxima`, `viaje_finalizado_antes_destino`, `incidencia_recorrido` o `linea_favorita_suspendida`. |
+
+Cada aviso incluye `id`, `tipo`, `mensaje` (descripción breve), `creada_en` (fecha y hora ISO),
+`leida`, los identificadores `viaje_id`/`linea_id` y el objeto `viaje` o `linea` con lo necesario
+para consultarlo. `relacionado` indica `{ "tipo": "viaje" | "linea", "id": ... }`.
+
+Reglas:
+
+- Los avisos se calculan con el estado del viaje y de la red al consultar la bandeja, y quedan
+  guardados en `notificaciones`. Cada hecho tiene una `clave_evento`; el índice único
+  `(usuario_id, clave_evento)` impide que el mismo evento genere avisos duplicados, aunque se
+  consulte muchas veces.
+- Se avisa cuando el paradero solicitado pasa a ser el siguiente, cuando el viaje termina antes de
+  llegar al destino, cuando hay una incidencia en el turno del recorrido y cuando una línea
+  favorita está suspendida.
+- Los avisos de viaje respetan las preferencias de ACC-06: `avisos_parada`, `estado_viaje` y
+  `cambios_servicio`. Los invitados no tienen preferencias y reciben los de su viaje. Los avisos
+  de favoritos requieren una cuenta registrada.
+- Un aviso de otra cuenta responde `404`; conductores y administradores reciben `403 SIN_PERMISO`.
 
 ### Red de transporte (RED-01, RED-02) · públicos
 
