@@ -17,6 +17,7 @@ const definirFavorito = require('./favorito');
 const definirVinculacion = require('./vinculacion');
 const definirPreferenciaUsuario = require('./preferencia-usuario');
 const definirNotificacion = require('./notificacion');
+const definirCambioTurno = require('./cambio-turno');
 
 /** @param {import('sequelize').Sequelize} sequelize */
 function initModels(sequelize) {
@@ -38,6 +39,7 @@ function initModels(sequelize) {
   const Vinculacion = definirVinculacion(sequelize);
   const PreferenciaUsuario = definirPreferenciaUsuario(sequelize);
   const Notificacion = definirNotificacion(sequelize);
+  const CambioTurno = definirCambioTurno(sequelize);
 
   // Una línea tiene recorridos (ida y vuelta)
   Linea.hasMany(Recorrido, { foreignKey: 'linea_id', as: 'recorridos' });
@@ -95,6 +97,24 @@ function initModels(sequelize) {
   });
   Notificacion.belongsTo(Incidencia, { foreignKey: 'incidencia_id', as: 'incidencia' });
 
+  // NTF-02: avisos del conductor y el turno, vehículo o cambio que permiten consultarlos.
+  Notificacion.belongsTo(Turno, { foreignKey: 'turno_id', as: 'turno' });
+  Notificacion.belongsTo(Vehiculo, { foreignKey: 'vehiculo_id', as: 'vehiculo' });
+  Notificacion.belongsTo(HistorialEstadoVehiculo, {
+    foreignKey: 'historial_estado_vehiculo_id',
+    as: 'cambioVehiculo',
+  });
+  Notificacion.belongsTo(CambioTurno, { foreignKey: 'cambio_turno_id', as: 'cambioTurno' });
+
+  // NTF-02: historial de modificaciones de un turno y los conductores afectados.
+  Turno.hasMany(CambioTurno, { foreignKey: 'turno_id', as: 'cambios' });
+  CambioTurno.belongsTo(Turno, { foreignKey: 'turno_id', as: 'turno' });
+  CambioTurno.belongsTo(Usuario, { foreignKey: 'conductor_id', as: 'conductor' });
+  CambioTurno.belongsTo(Usuario, {
+    foreignKey: 'conductor_anterior_id',
+    as: 'conductorAnterior',
+  });
+
   return {
     sequelize,
     Usuario,
@@ -115,6 +135,7 @@ function initModels(sequelize) {
     Vinculacion,
     PreferenciaUsuario,
     Notificacion,
+    CambioTurno,
   };
 }
 

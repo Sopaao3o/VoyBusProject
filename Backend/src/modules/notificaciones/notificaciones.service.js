@@ -3,9 +3,10 @@
 // Los avisos se calculan con el estado real del viaje y de la red cada vez que se consulta la
 // bandeja. Cada hecho tiene una `clave_evento` y el índice único (usuario_id, clave_evento)
 // garantiza que el mismo evento no genere avisos duplicados, aunque se consulte muchas veces.
-const { Op, UniqueConstraintError } = require('sequelize');
+const { Op } = require('sequelize');
 const { HttpError, notFound } = require('../../utils/httpErrors');
 const { TIPOS, PREFERENCIA_POR_TIPO } = require('./notificaciones.constantes');
+const { guardarAviso } = require('./guardar-aviso');
 
 /** @param {ReturnType<import('../../database/models').initModels>} models */
 function createNotificacionesService(models, { ahora = () => new Date() } = {}) {
@@ -62,26 +63,7 @@ function createNotificacionesService(models, { ahora = () => new Date() } = {}) 
    * índice único deja pasar solo una y aquí se ignora el choque.
    */
   async function avisar(datos, transaction) {
-    try {
-      await Notificacion.findOrCreate({
-        where: { usuario_id: datos.usuario_id, clave_evento: datos.clave_evento },
-        defaults: {
-          usuario_id: datos.usuario_id,
-          tipo: datos.tipo,
-          mensaje: datos.mensaje,
-          creada_en: datos.creada_en,
-          clave_evento: datos.clave_evento,
-          viaje_id: datos.viaje_id ?? null,
-          linea_id: datos.linea_id ?? null,
-          solicitud_parada_id: datos.solicitud_parada_id ?? null,
-          incidencia_id: datos.incidencia_id ?? null,
-        },
-        transaction,
-      });
-    } catch (error) {
-      // Carrera entre dos consultas: otra petición ya insertó el mismo evento.
-      if (!(error instanceof UniqueConstraintError)) throw error;
-    }
+    await guardarAviso(Notificacion, datos, transaction);
   }
 
   /**

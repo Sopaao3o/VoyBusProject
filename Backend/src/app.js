@@ -68,6 +68,15 @@ const {
   createNotificacionesController,
 } = require('./modules/notificaciones/notificaciones.controller');
 const { createNotificacionesRoutes } = require('./modules/notificaciones/notificaciones.routes');
+const {
+  createNotificacionesConductorService,
+} = require('./modules/notificaciones-conductor/notificaciones-conductor.service');
+const {
+  createNotificacionesConductorController,
+} = require('./modules/notificaciones-conductor/notificaciones-conductor.controller');
+const {
+  createNotificacionesConductorRoutes,
+} = require('./modules/notificaciones-conductor/notificaciones-conductor.routes');
 
 /**
  * @param {object} deps
@@ -133,9 +142,18 @@ function createApp({
   v1.use(
     '/admin',
     autenticar,
-    createTurnosRoutes(createTurnosController(createTurnosService(models))),
+    createTurnosRoutes(createTurnosController(createTurnosService(models, { ahora }))),
   );
   v1.use('/admin', autenticar, createConductorAdminRoutes(conductor));
+  v1.use(
+    '/conductor/notificaciones',
+    autenticar,
+    createNotificacionesConductorRoutes(
+      createNotificacionesConductorController(
+        createNotificacionesConductorService(models, { ahora }),
+      ),
+    ),
+  );
   v1.use('/conductor', autenticar, createConductorRoutes(conductor));
   const ubicacion = createUbicacionService(models, { ahora, permitirSimulacion: simulador });
   v1.use('/conductor', autenticar, createUbicacionRoutes(createUbicacionController(ubicacion)));

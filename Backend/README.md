@@ -54,6 +54,7 @@ Backend/
 │   │   ├── preferencias/       # ACC-06: idioma, tema, notificaciones y privacidad
 │   │   ├── historial/          # ACC-07: viajes vinculados y solicitudes anteriores
 │   │   ├── notificaciones/     # NTF-01: avisos del pasajero
+│   │   ├── notificaciones-conductor/ # NTF-02: avisos del conductor
 │   │   ├── flota/              # ADM-02: conductores y vehículos
 │   │   ├── turnos/             # ADM-03
 │   │   ├── conductor/          # VEH-03
@@ -510,6 +511,54 @@ Reglas:
   `cambios_servicio`. Los invitados no tienen preferencias y reciben los de su viaje. Los avisos
   de favoritos requieren una cuenta registrada.
 - Un aviso de otra cuenta responde `404`; conductores y administradores reciben `403 SIN_PERMISO`.
+
+### Notificaciones al conductor (NTF-02) · conductor habilitado
+
+Requiere `Authorization: Bearer <token>` de un conductor habilitado. Cada conductor ve y modifica
+solo sus propios avisos.
+
+| Método y ruta                                   | Descripción                                                   |
+| ----------------------------------------------- | ------------------------------------------------------------- |
+| `GET /api/v1/conductor/notificaciones`          | Bandeja del conductor, del aviso más reciente al más antiguo. |
+| `GET /api/v1/conductor/notificaciones/:id`      | Un aviso propio, con el turno, vehículo o hecho relacionado.  |
+| `PATCH /api/v1/conductor/notificaciones/:id`    | Marca leído/no leído: `{ "leida": true \| false }`.           |
+| `PATCH /api/v1/conductor/notificaciones/leidas` | Marca todos los avisos del conductor como leídos.             |
+
+Filtros de `GET /conductor/notificaciones` (opcionales y combinables):
+
+| Query   | Formato / significado                                                                                            |
+| ------- | ---------------------------------------------------------------------------------------------------------------- |
+| `leida` | `true` o `false`; devuelve solo leídos o solo pendientes.                                                        |
+| `tipo`  | `turno_proximo`, `cambio_asignacion`, `incidencia_recorrido`, `perdida_gps_conexion` o `cambio_estado_vehiculo`. |
+
+Cada aviso incluye `id`, `tipo`, `mensaje`, `creada_en`, `leida`, los identificadores
+`turno_id`, `vehiculo_id`, `viaje_id`, `incidencia_id`, `historial_estado_vehiculo_id` y
+`cambio_turno_id`, además de los objetos `turno`, `vehiculo`, `viaje`, `incidencia`,
+`cambio_estado_vehiculo` y `cambio_asignacion` que permiten consultar la información
+correspondiente. `relacionado` indica `{ "tipo", "id" }` con el registro principal del aviso.
+
+Reglas:
+
+- Igual que NTF-01, los avisos se calculan con el estado real de la operación al consultar la
+  bandeja y quedan guardados en `notificaciones`. La `clave_evento` y el índice único
+  `(usuario_id, clave_evento)` impiden que el mismo hecho genere avisos duplicados.
+- `turno_proximo` se genera cuando faltan 30 minutos o menos para el inicio de un turno
+  `programado`, una sola vez por turno.
+- `cambio_asignacion` usa el historial `cambios_turno`, que registra cada modificación de un turno
+  programado. El aviso incluye un arreglo `cambios` con `campo`, `etiqueta`, `anterior` y `nuevo`;
+  así se indica si cambió el horario, el vehículo o el recorrido. Si el turno cambia de conductor,
+  el anterior recibe la acción `retirado` y el nuevo `asignado`.
+- `incidencia_recorrido` avisa las incidencias de tipo `recorrido` ocurridas en los turnos del
+  conductor o en su vehículo asignado.
+- `perdida_gps_conexion` se genera tras 2 minutos sin una ubicación nueva durante un viaje en
+  curso. La clave del aviso se basa en la última ubicación (o en el inicio del viaje): mientras el
+  problema siga sin una posición nueva no se repite, y solo un nuevo episodio genera otro aviso.
+- `cambio_estado_vehiculo` se genera con los registros de `historial_estado_vehiculo` del vehículo
+  asignado, desde 24 horas antes del turno y hasta su término.
+- Las alertas de parada del conductor siguen exactamente el funcionamiento de VEH-02
+  (`POST /conductor/viajes/:id/alertas-parada`); NTF-02 no las modifica.
+- Un aviso de otra cuenta responde `404`; pasajeros, administradores y cuentas deshabilitadas
+  reciben `403 SIN_PERMISO`.
 
 ### Red de transporte (RED-01, RED-02) · públicos
 

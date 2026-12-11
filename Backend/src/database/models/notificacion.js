@@ -1,7 +1,8 @@
 const { DataTypes } = require('sequelize');
 
-// NTF-01: un aviso dentro de la app para una cuenta de pasajero. `clave_evento` identifica
-// el hecho que lo originó y evita los duplicados cuando el feed se vuelve a calcular.
+// NTF-01 y NTF-02: un aviso dentro de la app. `clave_evento` identifica el hecho que lo originó
+// y evita los duplicados cuando el feed se vuelve a calcular. Las referencias permiten consultar
+// el viaje, la línea, el turno, el vehículo o el cambio que motivó el aviso.
 module.exports = (sequelize) =>
   sequelize.define(
     'Notificacion',
@@ -17,6 +18,10 @@ module.exports = (sequelize) =>
       linea_id: DataTypes.INTEGER,
       solicitud_parada_id: DataTypes.INTEGER,
       incidencia_id: DataTypes.INTEGER,
+      turno_id: DataTypes.INTEGER,
+      vehiculo_id: DataTypes.INTEGER,
+      historial_estado_vehiculo_id: DataTypes.INTEGER,
+      cambio_turno_id: DataTypes.INTEGER,
     },
     { tableName: 'notificaciones', timestamps: false },
   );
