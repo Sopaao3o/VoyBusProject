@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 
+import { useAvisosConductor } from '../../src/session/AvisosConductor';
 import { usePreferencias } from '../../src/session/PreferenciasContext';
 import { useUsuario } from '../../src/session/UsuarioContext';
 
@@ -9,6 +10,7 @@ import { useUsuario } from '../../src/session/UsuarioContext';
 export default function TabsLayout() {
   const { usuario } = useUsuario();
   const { colores } = usePreferencias();
+  const { noLeidas } = useAvisosConductor();
   const esAdmin = usuario?.rol === 'administrador';
   const esConductor = usuario?.rol === 'conductor';
   const conPestanas = esAdmin || esConductor;
@@ -81,6 +83,18 @@ export default function TabsLayout() {
           href: esConductor ? undefined : null,
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="clipboard-outline" color={color as string} size={size} />
+          ),
+        }}
+      />
+      {/* NTF-02: avisos del conductor, con la cantidad de avisos sin leer como insignia. */}
+      <Tabs.Screen
+        name="avisos"
+        options={{
+          title: 'Avisos',
+          href: esConductor ? undefined : null,
+          tabBarBadge: esConductor && noLeidas > 0 ? noLeidas : undefined,
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="notifications-outline" color={color as string} size={size} />
           ),
         }}
       />

@@ -894,3 +894,132 @@ export interface FiltrosNotificaciones {
   leida?: boolean;
   tipo?: TipoAvisoPasajero;
 }
+
+// ───── NTF-02: notificaciones al conductor ─────
+
+export type TipoAvisoConductor =
+  | 'turno_proximo'
+  | 'cambio_asignacion'
+  | 'incidencia_recorrido'
+  | 'perdida_gps_conexion'
+  | 'cambio_estado_vehiculo';
+
+/** Vehículo relacionado con un aviso del conductor. */
+export interface VehiculoAvisoConductor {
+  id: number;
+  identificador: string;
+  patente: string;
+  estado_operativo: EstadoVehiculo;
+  habilitado: boolean;
+}
+
+/** Viaje de un turno, con la línea y el sentido para poder consultarlo. */
+export interface ViajeAvisoConductor {
+  id: number;
+  orden_en_turno: number;
+  estado: string;
+  recorrido_id: number;
+  linea_id: number | null;
+  linea_codigo: string | null;
+  linea_nombre: string | null;
+  sentido: Sentido | null;
+  inicio_planificado: string;
+  termino_planificado: string;
+  inicio_real: string | null;
+  termino_real: string | null;
+}
+
+/** Turno relacionado con un aviso de NTF-02. */
+export interface TurnoAvisoConductor {
+  id: number;
+  estado: EstadoTurno;
+  inicio_planificado: string;
+  termino_planificado: string;
+  inicio_real: string | null;
+  termino_real: string | null;
+  margen_tolerancia_min: number;
+  vehiculo: VehiculoAvisoConductor | null;
+  viajes: ViajeAvisoConductor[];
+}
+
+/** Viaje en curso de un aviso de pérdida de GPS o conexión. */
+export interface ViajeRelacionadoAvisoConductor {
+  id: number;
+  estado: string;
+  recorrido_id: number;
+  inicio_planificado: string;
+  termino_planificado: string;
+  inicio_real: string | null;
+  termino_real: string | null;
+}
+
+export interface IncidenciaAvisoConductor {
+  id: number;
+  tipo: 'vehiculo' | 'recorrido';
+  descripcion: string;
+  fecha: string;
+  turno_id: number | null;
+  vehiculo_id: number;
+}
+
+export interface CambioEstadoVehiculoAvisoConductor {
+  id: number;
+  estado_anterior: string;
+  estado_nuevo: string;
+  motivo: string | null;
+  fecha: string;
+  responsable: { id: number; nombre: string } | null;
+}
+
+/** Un campo que cambió en la asignación del turno, con su valor anterior y el nuevo. */
+export interface CambioDeAsignacion {
+  campo: string;
+  etiqueta: string;
+  anterior: unknown;
+  nuevo: unknown;
+}
+
+export interface CambioAsignacion {
+  id: number;
+  accion: 'modificacion' | 'asignado' | 'retirado';
+  fecha: string;
+  cambios: CambioDeAsignacion[];
+}
+
+/**
+ * NTF-02: aviso dentro de la app para el conductor. Incluye la información relacionada
+ * (turno, vehículo, viaje, incidencia o cambio) para poder consultarla al abrirlo.
+ */
+export interface NotificacionConductor {
+  id: number;
+  tipo: TipoAvisoConductor;
+  mensaje: string;
+  creada_en: string;
+  leida: boolean;
+  turno_id: number | null;
+  vehiculo_id: number | null;
+  viaje_id: number | null;
+  incidencia_id: number | null;
+  historial_estado_vehiculo_id: number | null;
+  cambio_turno_id: number | null;
+  turno: TurnoAvisoConductor | null;
+  vehiculo: VehiculoAvisoConductor | null;
+  incidencia: IncidenciaAvisoConductor | null;
+  cambio_estado_vehiculo: CambioEstadoVehiculoAvisoConductor | null;
+  cambio_asignacion: CambioAsignacion | null;
+  viaje: ViajeRelacionadoAvisoConductor | null;
+  relacionado: { tipo: 'incidencia' | 'viaje' | 'turno' | 'vehiculo'; id: number } | null;
+}
+
+/** Respuesta de GET /conductor/notificaciones: la lista y el total de avisos sin leer. */
+export interface ListaNotificacionesConductor {
+  notificaciones: NotificacionConductor[];
+  total: number;
+  no_leidas: number;
+}
+
+export interface FiltrosNotificacionesConductor {
+  /** true = leídas, false = sin leer. Omitido = todas. */
+  leida?: boolean;
+  tipo?: TipoAvisoConductor;
+}

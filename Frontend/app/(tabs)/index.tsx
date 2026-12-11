@@ -24,6 +24,7 @@ import { PanelInferior } from '../../src/components/mapa/PanelInferior';
 import { TarjetaCercano } from '../../src/components/mapa/TarjetaCercano';
 import { Monitoreo } from '../../src/components/monitoreo/Monitoreo';
 import { CampanaAvisos } from '../../src/components/notificaciones/CampanaAvisos';
+import { CampanaAvisosConductor } from '../../src/components/notificaciones/CampanaAvisosConductor';
 import { useApi } from '../../src/hooks/useApi';
 import { useRetraso } from '../../src/hooks/useBusqueda';
 import { useEnVivo } from '../../src/hooks/useEnVivo';
@@ -250,6 +251,7 @@ function InicioMapa() {
         />
         <View style={styles.acciones}>
           <CampanaAvisos />
+          <CampanaAvisosConductor />
           <BotonFlotante icono="locate" etiqueta="Centrar en mi ubicación" onPress={centrarEnMi} />
         </View>
       </View>

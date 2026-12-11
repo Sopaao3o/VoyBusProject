@@ -132,6 +132,17 @@ Cuentas de ejemplo (`npm run db:reset` en el backend), todas con la contraseña 
   línea favorita. El mismo evento no genera avisos repetidos. Los invitados reciben solo los avisos
   de su viaje actual; los de líneas favoritas requieren una cuenta registrada. El mapa revisa los
   avisos sin leer cada 30 segundos y el detalle se marca como leído al abrirlo.
+- **Notificaciones al conductor (NTF-02):** el conductor tiene la pestaña **Avisos** y una campana
+  en el mapa con la cantidad de avisos sin leer. Recibe avisos cuando se acerca el inicio de su
+  turno, cambia la asignación de su turno (con el detalle exacto de qué cambió: horas, vehículo,
+  recorridos, horario de viajes, tolerancia o conductor, con los valores **Antes/Ahora**), hay una
+  incidencia en su recorrido, se pierde el GPS o la conexión, o cambia el estado del vehículo que
+  tiene asignado. Cada aviso abre un detalle con la información relacionada para consultarla: el
+  turno con sus viajes, el viaje en curso, el vehículo, la incidencia o el cambio de asignación.
+  Una pérdida persistente de GPS o conexión no repite avisos mientras no llegue una ubicación nueva;
+  solo se avisa otra vez si el problema se recupera y vuelve a ocurrir. Las alertas de parada
+  (VEH-02) siguen funcionando igual y son independientes de esta bandeja. El mapa y la pestaña
+  revisan los avisos sin leer cada 30 segundos; al abrir un aviso se marca como leído.
 - **Historial personal (ACC-07):** desde **Tu cuenta**, el pasajero registrado revisa sus viajes
   vinculados y las solicitudes de parada, del más reciente al más antiguo. Cada registro muestra
   fecha, línea, recorrido, paradero solicitado y el estado final de la solicitud con su motivo de
@@ -146,7 +157,7 @@ Cuentas de ejemplo (`npm run db:reset` en el backend), todas con la contraseña 
 Frontend/
 ├── app/                        # pantallas (Expo Router: cada archivo es una ruta)
 │   ├── _layout.tsx             # navegación principal y sesión
-│   ├── (tabs)/                 # mapa de inicio y pestañas de trabajo: turnos, flota, mis-turnos
+│   ├── (tabs)/                 # mapa de inicio y pestañas de trabajo: turnos, flota, mis-turnos, avisos
 │   ├── cuenta.tsx              # ACC-03: tu cuenta, seguridad y cierre de sesión
 │   ├── terminos.tsx            # ACC-01: términos de uso y política de privacidad (borrador)
 │   ├── viajar.tsx              # VIA-01: subir a una micro (QR o código)
@@ -162,6 +173,7 @@ Frontend/
 │   ├── preferencias.tsx        # ACC-06: idioma, tema, notificaciones y privacidad
 │   ├── historial/              # ACC-07: historial personal (lista y detalle)
 │   ├── notificaciones/         # NTF-01: bandeja de avisos y detalle del viaje o la línea
+│   ├── avisos/[id].tsx         # NTF-02: detalle del aviso del conductor
 │   ├── linea/[id].tsx          # RED-01: recorrido de la línea dibujado en el mapa
 │   ├── paradero/[id].tsx       # RED-02: paradero en el mapa con sus líneas
 │   ├── turno/                  # ADM-03: detalle y formulario de turnos
@@ -176,8 +188,8 @@ Frontend/
 │   │   ├── perfil/             # avatar y filas de favoritos (ACC-05)
 │   │   ├── preferencias/       # opciones e interruptores de ACC-06
 │   │   ├── historial/          # tarjeta del viaje y solicitudes de ACC-07
-│   │   └── notificaciones/     # campana con insignia y tarjeta de aviso (NTF-01)
-│   ├── session/                # sesión (UsuarioContext), preferencias y tema (ACC-06) y GPS del conductor (GpsConductor)
+│   │   └── notificaciones/     # campana con insignia y tarjeta de aviso (NTF-01 y NTF-02)
+│   ├── session/                # sesión (UsuarioContext), preferencias y tema (ACC-06), GPS (GpsConductor) y avisos del conductor (NTF-02)
 │   ├── hooks/                  # useApi, useBusqueda, useFavoritos, useMiUbicacion, usePantallaMapa...
 │   ├── theme/colors.ts         # paletas clara y oscura de VoyBus
 │   └── utils/                  # fechas, textos y cálculos sobre el recorrido
@@ -208,6 +220,7 @@ Frontend/
 | ADM-02    | Pestaña Flota: registrar, editar y habilitar conductores y vehículos; estados con motivo e historial, QR e incidencias                                       |
 | ADM-03    | Pestaña Turnos: lista, creación, modificación y margen de tolerancia                                                                                         |
 | NTF-01    | Notificaciones del pasajero: campana con avisos sin leer, bandeja con filtro, detalle con fecha y hora, y consulta del viaje o la línea relacionada          |
+| NTF-02    | Notificaciones del conductor: pestaña Avisos, turno próximo, cambios de asignación con Antes/Ahora, incidencias, GPS/conexión y estado del vehículo          |
 
 ## Pendiente
 
