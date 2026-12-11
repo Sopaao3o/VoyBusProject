@@ -23,6 +23,7 @@ import { MarcadorVehiculo } from '../../src/components/mapa/MarcadorVehiculo';
 import { PanelInferior } from '../../src/components/mapa/PanelInferior';
 import { TarjetaCercano } from '../../src/components/mapa/TarjetaCercano';
 import { Monitoreo } from '../../src/components/monitoreo/Monitoreo';
+import { CampanaAvisos } from '../../src/components/notificaciones/CampanaAvisos';
 import { useApi } from '../../src/hooks/useApi';
 import { useRetraso } from '../../src/hooks/useBusqueda';
 import { useEnVivo } from '../../src/hooks/useEnVivo';
@@ -247,7 +248,10 @@ function InicioMapa() {
           etiqueta={usuario ? `Tu cuenta, ${usuario.nombre}` : 'Iniciar sesión o crear cuenta'}
           onPress={() => router.push('/cuenta')}
         />
-        <BotonFlotante icono="locate" etiqueta="Centrar en mi ubicación" onPress={centrarEnMi} />
+        <View style={styles.acciones}>
+          <CampanaAvisos />
+          <BotonFlotante icono="locate" etiqueta="Centrar en mi ubicación" onPress={centrarEnMi} />
+        </View>
       </View>
 
       <PanelInferior
@@ -359,6 +363,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
+  acciones: { flexDirection: 'row', gap: 10 },
   encabezado: { paddingHorizontal: 16, gap: 12, paddingBottom: 8 },
   buscador: {
     flexDirection: 'row',

@@ -21,6 +21,7 @@ const PANTALLAS_PRIVADAS = [
   'perfil-correo',
   'preferencias',
   'historial',
+  'notificaciones',
   'viajar',
   'admin',
 ];
@@ -72,6 +73,8 @@ function Navegacion() {
         <Stack.Screen name="preferencias" options={{ title: 'Preferencias' }} />
         <Stack.Screen name="historial/index" options={{ title: 'Historial personal' }} />
         <Stack.Screen name="historial/[id]" options={{ title: 'Detalle del viaje' }} />
+        <Stack.Screen name="notificaciones/index" options={{ title: 'Notificaciones' }} />
+        <Stack.Screen name="notificaciones/[id]" options={{ title: 'Detalle del aviso' }} />
         {/* Pantallas con mapa: sin barra superior, con botón flotante para volver. */}
         <Stack.Screen name="linea/[id]" options={{ title: 'Línea', headerShown: false }} />
         <Stack.Screen name="paradero/[id]" options={{ title: 'Paradero', headerShown: false }} />

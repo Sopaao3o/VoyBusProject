@@ -91,6 +91,16 @@ export default function CuentaScreen() {
           <Text style={styles.ayuda}>
             Estás como invitado: la cuenta es temporal. Crea una cuenta para conservar tus datos.
           </Text>
+          <Text style={styles.subtitulo}>Notificaciones</Text>
+          <Text style={styles.ayuda}>
+            Consulta los avisos de tu viaje actual. Los avisos de líneas favoritas requieren una
+            cuenta registrada.
+          </Text>
+          <Boton
+            titulo="Ver mis notificaciones"
+            variante="secundario"
+            onPress={() => router.push('/notificaciones')}
+          />
           <Boton titulo="Crear cuenta de pasajero" onPress={() => router.push('/registro')} />
         </>
       ) : (
@@ -103,6 +113,17 @@ export default function CuentaScreen() {
                 paraderos favoritos.
               </Text>
               <Boton titulo="Configurar perfil" onPress={() => router.push('/perfil')} />
+
+              <Text style={styles.subtitulo}>Notificaciones</Text>
+              <Text style={styles.ayuda}>
+                Revisa los avisos de tu viaje actual y de tus líneas favoritas. Puedes elegir qué
+                avisos recibir en tus preferencias.
+              </Text>
+              <Boton
+                titulo="Ver mis notificaciones"
+                variante="secundario"
+                onPress={() => router.push('/notificaciones')}
+              />
 
               <Text style={styles.subtitulo}>Historial personal</Text>
               <Text style={styles.ayuda}>

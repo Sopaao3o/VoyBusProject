@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import type { ComponentProps } from 'react';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors } from '../../theme/colors';
 
@@ -11,12 +11,15 @@ export function BotonFlotante({
   icono,
   texto,
   etiqueta,
+  insignia,
   onPress,
 }: {
   icono?: Icono;
   /** Texto corto en lugar del ícono, por ejemplo la inicial del nombre. */
   texto?: string;
   etiqueta: string;
+  /** Número de avisos pendientes que se muestra como insignia roja. */
+  insignia?: number;
   onPress: () => void;
 }) {
   return (
@@ -31,6 +34,11 @@ export function BotonFlotante({
         <Text style={styles.texto}>{texto}</Text>
       ) : (
         <Ionicons name={icono ?? 'ellipse'} size={22} color={colors.text} />
+      )}
+      {insignia !== undefined && insignia > 0 && (
+        <View style={styles.insignia} pointerEvents="none">
+          <Text style={styles.insigniaTexto}>{insignia > 9 ? '9+' : insignia}</Text>
+        </View>
       )}
     </Pressable>
   );
@@ -52,4 +60,19 @@ const styles = StyleSheet.create({
   },
   presionado: { opacity: 0.75 },
   texto: { fontSize: 18, fontWeight: '700', color: colors.primary },
+  insignia: {
+    position: 'absolute',
+    top: -2,
+    right: -2,
+    minWidth: 20,
+    height: 20,
+    borderRadius: 10,
+    paddingHorizontal: 5,
+    backgroundColor: colors.accent,
+    borderWidth: 2,
+    borderColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  insigniaTexto: { color: colors.onPeligro, fontSize: 10, fontWeight: '800' },
 });

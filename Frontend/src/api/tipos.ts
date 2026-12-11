@@ -833,3 +833,64 @@ export interface FiltrosHistorial {
   fecha?: string;
   linea_id?: number;
 }
+
+// ───── NTF-01: notificaciones al pasajero ─────
+
+export type TipoAvisoPasajero =
+  | 'parada_proxima'
+  | 'viaje_finalizado_antes_destino'
+  | 'incidencia_recorrido'
+  | 'linea_favorita_suspendida';
+
+/** Línea relacionada con un aviso de NTF-01. */
+export interface LineaAviso {
+  id: number;
+  codigo: string;
+  nombre: string;
+  color: string;
+  estado_servicio: EstadoLinea;
+}
+
+/** Viaje relacionado con un aviso de NTF-01, con lo necesario para consultarlo. */
+export interface ViajeAviso {
+  id: number;
+  estado: string;
+  inicio_real: string | null;
+  termino_real: string | null;
+  linea: Pick<Linea, 'id' | 'codigo' | 'nombre' | 'color'> | null;
+  recorrido: { id: number; sentido: Sentido } | null;
+  vehiculo: { id: number; identificador: string; patente: string } | null;
+  destino: { id: number; codigo: string; nombre: string } | null;
+}
+
+/**
+ * NTF-01: aviso dentro de la app. Incluye una descripción breve, fecha y hora, y el viaje
+ * o la línea que se puede consultar al abrirlo. `relacionado` resume el enlace principal.
+ */
+export interface NotificacionPasajero {
+  id: number;
+  tipo: TipoAvisoPasajero;
+  mensaje: string;
+  creada_en: string;
+  leida: boolean;
+  viaje_id: number | null;
+  linea_id: number | null;
+  solicitud_parada_id: number | null;
+  incidencia_id: number | null;
+  viaje: ViajeAviso | null;
+  linea: LineaAviso | null;
+  relacionado: { tipo: 'viaje' | 'linea'; id: number } | null;
+}
+
+/** Respuesta de GET /notificaciones: la lista y el total de avisos sin leer. */
+export interface ListaNotificaciones {
+  notificaciones: NotificacionPasajero[];
+  total: number;
+  no_leidas: number;
+}
+
+export interface FiltrosNotificaciones {
+  /** true = leídas, false = sin leer. Omitido = todas. */
+  leida?: boolean;
+  tipo?: TipoAvisoPasajero;
+}

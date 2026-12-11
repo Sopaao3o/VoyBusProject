@@ -125,6 +125,13 @@ Cuentas de ejemplo (`npm run db:reset` en el backend), todas con la contraseña 
   el teléfono bloquea las notificaciones, la pantalla lo detecta y explica cómo habilitarlas en
   los ajustes del sistema. La privacidad parte con la actividad no compartida y el botón
   **Restablecer preferencias** vuelve a los valores seguros.
+- **Notificaciones al pasajero (NTF-01):** la campana del mapa y la sección **Notificaciones** de
+  **Tu cuenta** abren la bandeja de avisos. Cada aviso muestra una descripción breve, fecha y hora,
+  y el viaje o la línea relacionada para consultarlos. Se avisa cuando el destino es la siguiente
+  parada, el viaje termina antes de llegar, hay una incidencia en el recorrido o se suspende una
+  línea favorita. El mismo evento no genera avisos repetidos. Los invitados reciben solo los avisos
+  de su viaje actual; los de líneas favoritas requieren una cuenta registrada. El mapa revisa los
+  avisos sin leer cada 30 segundos y el detalle se marca como leído al abrirlo.
 - **Historial personal (ACC-07):** desde **Tu cuenta**, el pasajero registrado revisa sus viajes
   vinculados y las solicitudes de parada, del más reciente al más antiguo. Cada registro muestra
   fecha, línea, recorrido, paradero solicitado y el estado final de la solicitud con su motivo de
@@ -154,6 +161,7 @@ Frontend/
 │   ├── perfil-correo.tsx       # ACC-05: cambiar el correo con verificación
 │   ├── preferencias.tsx        # ACC-06: idioma, tema, notificaciones y privacidad
 │   ├── historial/              # ACC-07: historial personal (lista y detalle)
+│   ├── notificaciones/         # NTF-01: bandeja de avisos y detalle del viaje o la línea
 │   ├── linea/[id].tsx          # RED-01: recorrido de la línea dibujado en el mapa
 │   ├── paradero/[id].tsx       # RED-02: paradero en el mapa con sus líneas
 │   ├── turno/                  # ADM-03: detalle y formulario de turnos
@@ -167,7 +175,8 @@ Frontend/
 │   │   ├── mapa/               # mapa, marcadores, panel deslizable y botones flotantes
 │   │   ├── perfil/             # avatar y filas de favoritos (ACC-05)
 │   │   ├── preferencias/       # opciones e interruptores de ACC-06
-│   │   └── historial/          # tarjeta del viaje y solicitudes de ACC-07
+│   │   ├── historial/          # tarjeta del viaje y solicitudes de ACC-07
+│   │   └── notificaciones/     # campana con insignia y tarjeta de aviso (NTF-01)
 │   ├── session/                # sesión (UsuarioContext), preferencias y tema (ACC-06) y GPS del conductor (GpsConductor)
 │   ├── hooks/                  # useApi, useBusqueda, useFavoritos, useMiUbicacion, usePantallaMapa...
 │   ├── theme/colors.ts         # paletas clara y oscura de VoyBus
@@ -198,6 +207,7 @@ Frontend/
 | ADM-01    | Pestaña Red: crear, editar y activar o desactivar líneas, recorridos y paraderos                                                                             |
 | ADM-02    | Pestaña Flota: registrar, editar y habilitar conductores y vehículos; estados con motivo e historial, QR e incidencias                                       |
 | ADM-03    | Pestaña Turnos: lista, creación, modificación y margen de tolerancia                                                                                         |
+| NTF-01    | Notificaciones del pasajero: campana con avisos sin leer, bandeja con filtro, detalle con fecha y hora, y consulta del viaje o la línea relacionada          |
 
 ## Pendiente
 
@@ -205,4 +215,5 @@ Frontend/
 - Los textos de la app están en español; el idioma elegido en ACC-06 se guarda en la cuenta para
   cuando se agreguen las traducciones.
 - El tema claro/oscuro se aplica a la navegación y a las pantallas de cuenta, perfil,
-  preferencias e historial; las demás pantallas de datos conservan la paleta clara por ahora.
+  preferencias, historial y notificaciones; las demás pantallas de datos conservan la paleta clara
+  por ahora.
