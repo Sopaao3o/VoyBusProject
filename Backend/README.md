@@ -25,7 +25,7 @@ Comprobar: <http://localhost:3000/api/health> y <http://localhost:3000/api/v1/li
 | `npm run db:migrar`            | Aplica las migraciones pendientes                              |
 | `npm run db:reset`             | Borra la base, aplica las migraciones y carga datos de ejemplo |
 | `npm run catalogo:antofagasta` | Genera el catálogo de líneas reales de Antofagasta             |
-| `npm test`                     | Ejecuta las pruebas automáticas (268)                          |
+| `npm test`                     | Ejecuta las pruebas automáticas (282)                          |
 | `npm run lint`                 | Revisa el código con ESLint                                    |
 | `npm run format`               | Da formato a todos los archivos con Prettier                   |
 | `npm run format:check`         | Comprueba el formato sin modificar nada                        |
@@ -55,6 +55,7 @@ Backend/
 │   │   ├── historial/          # ACC-07: viajes vinculados y solicitudes anteriores
 │   │   ├── notificaciones/     # NTF-01: avisos del pasajero
 │   │   ├── notificaciones-conductor/ # NTF-02: avisos del conductor
+│   │   ├── notificaciones-admin/ # NTF-03: avisos del administrador
 │   │   ├── flota/              # ADM-02: conductores y vehículos
 │   │   ├── turnos/             # ADM-03
 │   │   ├── conductor/          # VEH-03
@@ -559,6 +560,56 @@ Reglas:
   (`POST /conductor/viajes/:id/alertas-parada`); NTF-02 no las modifica.
 - Un aviso de otra cuenta responde `404`; pasajeros, administradores y cuentas deshabilitadas
   reciben `403 SIN_PERMISO`.
+
+### Notificaciones al administrador (NTF-03) · administrador
+
+Requiere `Authorization: Bearer <token>` de un administrador habilitado. Cada administrador ve y
+modifica solo sus propios avisos.
+
+| Método y ruta                               | Descripción                                                              |
+| ------------------------------------------- | ------------------------------------------------------------------------ |
+| `GET /api/v1/admin/notificaciones`          | Bandeja del administrador, del aviso más reciente al más antiguo.        |
+| `GET /api/v1/admin/notificaciones/:id`      | Un aviso propio, con el turno, viaje, incidencia o vehículo relacionado. |
+| `PATCH /api/v1/admin/notificaciones/:id`    | Marca leído/no leído: `{ "leida": true \| false }`.                      |
+| `PATCH /api/v1/admin/notificaciones/leidas` | Marca todos los avisos del administrador como leídos.                    |
+
+Filtros de `GET /admin/notificaciones` (opcionales y combinables):
+
+| Query   | Formato / significado                                                                              |
+| ------- | -------------------------------------------------------------------------------------------------- |
+| `leida` | `true` o `false`; devuelve solo leídos o solo pendientes.                                          |
+| `tipo`  | `turno_no_iniciado`, `incidencia_reportada`, `vehiculo_fuera_de_servicio` o `viaje_sin_ubicacion`. |
+
+Cada aviso incluye `id`, `tipo`, `mensaje` (motivo), `creada_en` (fecha y hora ISO), `leida`, los
+identificadores `turno_id`, `vehiculo_id`, `viaje_id`, `incidencia_id` y
+`historial_estado_vehiculo_id`, además de `conductor`, `vehiculo`, `turno`, `viaje`, `incidencia`
+y `cambio_estado_vehiculo` con el registro relacionado. `relacionado` indica `{ "tipo", "id" }`
+con el registro principal que se puede abrir.
+
+Reglas:
+
+- Igual que NTF-01 y NTF-02, los avisos se calculan con el estado real de la operación al consultar
+  la bandeja y quedan guardados en `notificaciones`. La `clave_evento` y el índice único
+  `(usuario_id, clave_evento)` impiden que la misma situación pendiente genere avisos duplicados.
+- `turno_no_iniciado` se genera cuando un turno sigue `programado` después de su
+  `inicio_planificado` más su `margen_tolerancia_min` (el margen del turno o, si no se indicó, el
+  configurado en ADM-03). Se revisan los turnos cuyo inicio cae en las últimas 24 horas. La clave
+  incluye el inicio planificado, así que una reprogramación que vuelve a incumplir genera un
+  aviso nuevo.
+- `incidencia_reportada` avisa cada incidencia informada por un conductor en los últimos 7 días,
+  tanto del recorrido como del vehículo. Incluye la descripción, el conductor y el vehículo.
+- `vehiculo_fuera_de_servicio` avisa cada registro de `historial_estado_vehiculo` con
+  `estado_nuevo = "fuera_de_servicio"` de los últimos 7 días, con el motivo y el responsable del
+  reporte.
+- `viaje_sin_ubicacion` se genera tras 2 minutos sin una ubicación nueva durante un viaje en
+  curso. La clave se basa en la última ubicación (o en el inicio del viaje): mientras el problema
+  siga sin una posición nueva no se repite, y solo un nuevo episodio genera otro aviso. El mensaje
+  lo describe como un problema de actualización de la señal y aclara que no implica incumplimiento
+  del conductor.
+- Marcar un aviso como leído solo cambia `leida`: no resuelve la incidencia ni modifica el estado
+  del vehículo o del turno.
+- Un aviso de otra cuenta responde `404`; conductores, pasajeros y cuentas deshabilitadas reciben
+  `403 SIN_PERMISO`.
 
 ### Red de transporte (RED-01, RED-02) · públicos
 

@@ -97,7 +97,8 @@ function initModels(sequelize) {
   });
   Notificacion.belongsTo(Incidencia, { foreignKey: 'incidencia_id', as: 'incidencia' });
 
-  // NTF-02: avisos del conductor y el turno, vehículo o cambio que permiten consultarlos.
+  // NTF-02 y NTF-03: avisos del conductor y del administrador, con el turno, vehículo o cambio
+  // que permiten consultarlos.
   Notificacion.belongsTo(Turno, { foreignKey: 'turno_id', as: 'turno' });
   Notificacion.belongsTo(Vehiculo, { foreignKey: 'vehiculo_id', as: 'vehiculo' });
   Notificacion.belongsTo(HistorialEstadoVehiculo, {

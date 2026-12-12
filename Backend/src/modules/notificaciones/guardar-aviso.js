@@ -1,4 +1,4 @@
-// NTF-01 y NTF-02: guarda un aviso una sola vez. El índice único (usuario_id, clave_evento)
+// NTF-01, NTF-02 y NTF-03: guarda un aviso una sola vez. El índice único (usuario_id, clave_evento)
 // deja pasar solo un registro por hecho; si dos peticiones coinciden, aquí se ignora el choque.
 const { UniqueConstraintError } = require('sequelize');
 

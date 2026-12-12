@@ -1,8 +1,8 @@
 const { DataTypes } = require('sequelize');
 
-// NTF-01 y NTF-02: un aviso dentro de la app. `clave_evento` identifica el hecho que lo originó
-// y evita los duplicados cuando el feed se vuelve a calcular. Las referencias permiten consultar
-// el viaje, la línea, el turno, el vehículo o el cambio que motivó el aviso.
+// NTF-01, NTF-02 y NTF-03: un aviso dentro de la app. `clave_evento` identifica el hecho que lo
+// originó y evita los duplicados cuando el feed se vuelve a calcular. Las referencias permiten
+// consultar el viaje, la línea, el turno, el vehículo o el cambio que motivó el aviso.
 module.exports = (sequelize) =>
   sequelize.define(
     'Notificacion',

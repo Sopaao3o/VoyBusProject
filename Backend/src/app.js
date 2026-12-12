@@ -77,6 +77,15 @@ const {
 const {
   createNotificacionesConductorRoutes,
 } = require('./modules/notificaciones-conductor/notificaciones-conductor.routes');
+const {
+  createNotificacionesAdminService,
+} = require('./modules/notificaciones-admin/notificaciones-admin.service');
+const {
+  createNotificacionesAdminController,
+} = require('./modules/notificaciones-admin/notificaciones-admin.controller');
+const {
+  createNotificacionesAdminRoutes,
+} = require('./modules/notificaciones-admin/notificaciones-admin.routes');
 
 /**
  * @param {object} deps
@@ -145,6 +154,13 @@ function createApp({
     createTurnosRoutes(createTurnosController(createTurnosService(models, { ahora }))),
   );
   v1.use('/admin', autenticar, createConductorAdminRoutes(conductor));
+  v1.use(
+    '/admin/notificaciones',
+    autenticar,
+    createNotificacionesAdminRoutes(
+      createNotificacionesAdminController(createNotificacionesAdminService(models, { ahora })),
+    ),
+  );
   v1.use(
     '/conductor/notificaciones',
     autenticar,
