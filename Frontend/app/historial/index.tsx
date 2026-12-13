@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { acentoDeLinea } from '../../src/utils/colorLinea';
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -193,7 +194,7 @@ function ChipLinea({
         seleccionada && { backgroundColor: colores.primary, borderColor: colores.primary },
       ]}
     >
-      {linea && <View style={[styles.punto, { backgroundColor: linea.color }]} />}
+      {linea && <View style={[styles.punto, { backgroundColor: acentoDeLinea(linea) }]} />}
       <Text style={[styles.chipTexto, { color: seleccionada ? colores.onPrimary : colores.text }]}>
         {linea ? linea.codigo : 'Todas'}
       </Text>

@@ -100,7 +100,13 @@ function createCirculacionService(models, { ahora = () => new Date() } = {}) {
     return {
       viaje_id: viaje.id,
       vehiculo: { id: viaje.turno.vehiculo.id, identificador: viaje.turno.vehiculo.identificador },
-      linea: { id: linea.id, codigo: linea.codigo, nombre: linea.nombre, color: linea.color },
+      linea: {
+        id: linea.id,
+        codigo: linea.codigo,
+        nombre: linea.nombre,
+        color: linea.color,
+        color_texto: linea.color_texto ?? null,
+      },
       recorrido: {
         id: viaje.recorrido.id,
         sentido: viaje.recorrido.sentido,

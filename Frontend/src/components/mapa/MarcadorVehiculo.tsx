@@ -5,19 +5,13 @@ import { Marker } from 'react-native-maps';
 import type { VehiculoCirculacion } from '../../api/tipos';
 import type { Colores } from '../../theme/colors';
 import { useColores, useEstilos } from '../../theme/useTema';
-
-/** Si el fondo de la línea es claro, el texto va oscuro (para que se lea). */
-function textoSobre(fondo: string) {
-  const hex = fondo.replace('#', '');
-  const [r, g, b] = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16));
-  return 0.299 * r + 0.587 * g + 0.114 * b > 140 ? '#0F2A4A' : '#FFFFFF';
-}
+import { esColorClaro, textoDeLinea } from '../../utils/colorLinea';
 
 /** Lo que hace falta para dibujar una micro (una VehiculoCirculacion sirve tal cual). */
 export type MicroEnMapa = Pick<VehiculoCirculacion, 'viaje_id' | 'ubicacion_atrasada'> & {
   ultima_ubicacion: { latitud: number; longitud: number } | null;
   vehiculo: { identificador: string };
-  linea: { codigo: string; color: string };
+  linea: { codigo: string; color: string; color_texto?: string | null };
 };
 
 interface Props {
@@ -34,7 +28,7 @@ export function MarcadorVehiculo(props: Props) {
   const { vehiculo, seleccionado } = props;
   // Si cambia cómo se ve, se vuelve a montar el marcador para que el mapa lo redibuje.
   const fondo = useColores().surface; // también se redibuja al cambiar de tema
-  const clave = `${vehiculo.viaje_id}-${vehiculo.linea.color}-${vehiculo.ubicacion_atrasada}-${seleccionado}-${fondo}`;
+  const clave = `${vehiculo.viaje_id}-${vehiculo.linea.color}-${vehiculo.linea.color_texto}-${vehiculo.ubicacion_atrasada}-${seleccionado}-${fondo}`;
   if (!vehiculo.ultima_ubicacion) return null;
   return <Marcador key={clave} {...props} />;
 }
@@ -52,7 +46,7 @@ function Marcador({ vehiculo, seleccionado, onPress }: Props) {
   const ubicacion = vehiculo.ultima_ubicacion!;
   const atrasada = vehiculo.ubicacion_atrasada;
   const fondo = atrasada ? '#E4E7EC' : vehiculo.linea.color;
-  const texto = atrasada ? colors.textMuted : textoSobre(vehiculo.linea.color);
+  const texto = atrasada ? colors.textMuted : textoDeLinea(vehiculo.linea);
 
   return (
     <Marker
@@ -69,6 +63,8 @@ function Marcador({ vehiculo, seleccionado, onPress }: Props) {
         style={[
           styles.pastilla,
           { backgroundColor: fondo },
+          // Una línea clara (amarilla o blanca) lleva borde de su color de texto.
+          !atrasada && esColorClaro(fondo) && { borderColor: texto },
           atrasada && styles.atrasada,
           seleccionado && styles.seleccionada,
         ]}

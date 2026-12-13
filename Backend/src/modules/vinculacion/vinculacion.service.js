@@ -63,6 +63,7 @@ function createVinculacionService(models, { ahora = () => new Date() } = {}) {
         codigo: recorrido.linea.codigo,
         nombre: recorrido.linea.nombre,
         color: recorrido.linea.color,
+        color_texto: recorrido.linea.color_texto ?? null,
       },
       recorrido: { id: recorrido.id, sentido: recorrido.sentido },
       destino: ultima?.paradero.nombre ?? null,

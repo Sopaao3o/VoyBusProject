@@ -10,7 +10,8 @@
 // aproximado del terminal [latitud, longitud]; el generador lo lleva a la primera y a la
 // última calle del itinerario.
 //
-// Los días, horarios y colores no vienen en la fuente: son de demostración.
+// Los días y horarios no vienen en la fuente: son de demostración. Los colores (fondo y
+// número) son los de los letreros reales de cada línea.
 
 /** Calles de los itinerarios y cómo encontrarlas en OpenStreetMap. */
 const CALLES = {
@@ -77,7 +78,8 @@ const LINEAS = [
   {
     codigo: '102',
     nombre: 'El Huáscar – Parque del Recuerdo',
-    color: '#E07A1F',
+    color: '#FFA500',
+    color_texto: '#000000',
     ida: {
       inicio: T.elHuascar,
       fin: T.petronila,
@@ -110,7 +112,8 @@ const LINEAS = [
   {
     codigo: '103',
     nombre: 'El Huáscar – Chanida',
-    color: '#1E5FC9',
+    color: '#FFFF00',
+    color_texto: '#000000',
     ida: {
       inicio: T.elHuascar,
       fin: T.chanida,
@@ -143,7 +146,8 @@ const LINEAS = [
   {
     codigo: '107',
     nombre: 'Llacolén – La Chimba',
-    color: '#2E7D32',
+    color: '#0000FF',
+    color_texto: '#FFFFFF',
     ida: {
       inicio: T.llacolen,
       fin: T.petronila,
@@ -178,7 +182,8 @@ const LINEAS = [
   {
     codigo: '108',
     nombre: 'Plaza Matta – La Chimba',
-    color: '#7B3FB2',
+    color: '#0000FF',
+    color_texto: '#FFFFFF',
     ida: {
       inicio: T.oviedoCavada,
       fin: T.carmela,
@@ -213,7 +218,8 @@ const LINEAS = [
   {
     codigo: '119',
     nombre: 'Universidad de Antofagasta – La Chimba',
-    color: '#D92B3A',
+    color: '#FF0000',
+    color_texto: '#FFED00',
     ida: {
       inicio: T.uAntofagasta,
       fin: T.zafiros,
@@ -246,7 +252,8 @@ const LINEAS = [
   {
     codigo: '129',
     nombre: 'Universidad de Antofagasta – Parque del Recuerdo',
-    color: '#0F2A4A',
+    color: '#FFFF00',
+    color_texto: '#008000',
     ida: {
       inicio: T.uAntofagasta,
       fin: T.parqueRecuerdo,

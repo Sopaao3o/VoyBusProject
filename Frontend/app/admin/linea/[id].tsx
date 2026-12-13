@@ -11,19 +11,23 @@ import { InsigniaLinea } from '../../../src/components/Etiquetas';
 import { Boton, Campo, Selector } from '../../../src/components/Formulario';
 import type { Colores } from '../../../src/theme/colors';
 import { useColores, useEstilos } from '../../../src/theme/useTema';
+import { acentoDeLinea, textoDeLinea } from '../../../src/utils/colorLinea';
 import { ETIQUETA_ESTADO_LINEA } from '../../../src/utils/textos';
 
-// Colores sugeridos: se ven bien en el mapa y con texto blanco o oscuro encima.
+// Colores sugeridos: los de los letreros de las micros de Antofagasta y algunos más.
 const PALETA = [
+  '#FFA500',
+  '#FFFF00',
+  '#FF0000',
+  '#0000FF',
+  '#008000',
+  '#FFFFFF',
   '#1E5FC9',
-  '#3D9BE0',
-  '#0F2A4A',
-  '#D92B3A',
-  '#E07A1F',
-  '#2E7D32',
   '#7B3FB2',
   '#5B6573',
 ];
+// Colores del número: '' es automático (blanco u oscuro según el fondo).
+const PALETA_TEXTO = ['', '#FFFFFF', '#000000', '#FFED00', '#FF0000', '#008000'];
 const COLOR_VALIDO = /^#[0-9A-Fa-f]{6}$/;
 
 const DESCRIPCION_ESTADO: Record<EstadoLinea, string> = {
@@ -46,6 +50,7 @@ export default function LineaAdminScreen() {
   const [codigo, setCodigo] = useState('');
   const [nombre, setNombre] = useState('');
   const [color, setColor] = useState(PALETA[0]);
+  const [colorTexto, setColorTexto] = useState('');
   const [estado, setEstado] = useState<EstadoLinea>('activa');
   const [error, setError] = useState<string | null>(null);
   const [guardando, setGuardando] = useState(false);
@@ -58,6 +63,7 @@ export default function LineaAdminScreen() {
       setCodigo(l.codigo);
       setNombre(l.nombre);
       setColor(l.color);
+      setColorTexto(l.color_texto ?? '');
       setEstado(l.estado_servicio);
       setErrorCarga(null);
     } catch (e) {
@@ -79,6 +85,10 @@ export default function LineaAdminScreen() {
       setError('El color debe tener el formato #RRGGBB, por ejemplo #1E5FC9.');
       return;
     }
+    if (colorTexto !== '' && !COLOR_VALIDO.test(colorTexto)) {
+      setError('El color del número debe tener el formato #RRGGBB, o dejarse en automático.');
+      return;
+    }
     setGuardando(true);
     setError(null);
     try {
@@ -86,6 +96,7 @@ export default function LineaAdminScreen() {
         codigo: codigo.trim(),
         nombre: nombre.trim(),
         color,
+        color_texto: colorTexto === '' ? null : colorTexto,
         estado_servicio: estado,
       };
       if (esNueva) {
@@ -107,15 +118,18 @@ export default function LineaAdminScreen() {
   if (errorCarga) return <ErrorMensaje mensaje={errorCarga} onReintentar={cargar} />;
 
   const recorridoDe = (sentido: Sentido) => linea?.recorridos.find((r) => r.sentido === sentido);
+  const vistaPrevia = {
+    codigo: codigo || '000',
+    color: COLOR_VALIDO.test(color) ? color : '#5B6573',
+    color_texto: COLOR_VALIDO.test(colorTexto) ? colorTexto : null,
+  };
 
   return (
     <ScrollView contentContainerStyle={styles.contenido} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: esNueva ? 'Nueva línea' : `Línea ${linea?.codigo}` }} />
 
       <View style={styles.vistaPrevia}>
-        <InsigniaLinea
-          linea={{ codigo: codigo || '000', color: COLOR_VALIDO.test(color) ? color : '#5B6573' }}
-        />
+        <InsigniaLinea linea={vistaPrevia} />
         <Text style={styles.vistaPreviaTexto}>{nombre || 'Nombre de la línea'}</Text>
       </View>
 
@@ -148,15 +162,56 @@ export default function LineaAdminScreen() {
               accessibilityState={{ selected: c === color }}
               accessibilityLabel={`Color ${c}`}
             >
-              {c === color && <Ionicons name="checkmark" size={20} color={colors.surface} />}
+              {c === color && (
+                <Ionicons name="checkmark" size={20} color={textoDeLinea({ color: c })} />
+              )}
             </Pressable>
           ))}
         </View>
         <Campo
           etiqueta="O escribe el color"
           value={color}
-          onChangeText={(t) => setColor(t.trim())}
+          onChangeText={(t) => setColor(t.trim().toUpperCase())}
           placeholder="#1E5FC9"
+          autoCapitalize="characters"
+          maxLength={7}
+        />
+      </View>
+
+      <View style={styles.campo}>
+        <Text style={styles.etiqueta}>Color del número</Text>
+        <Text style={styles.ayuda}>
+          El del letrero de la micro (por ejemplo, la 110 es amarilla con números rojos).
+        </Text>
+        <View style={styles.paleta}>
+          {PALETA_TEXTO.map((c) => {
+            const elegido = c === colorTexto;
+            const fondo = COLOR_VALIDO.test(color) ? color : '#5B6573';
+            return (
+              <Pressable
+                key={c || 'auto'}
+                onPress={() => setColorTexto(c)}
+                style={[
+                  styles.muestra,
+                  { backgroundColor: fondo },
+                  elegido && styles.muestraElegida,
+                ]}
+                accessibilityRole="radio"
+                accessibilityState={{ selected: elegido }}
+                accessibilityLabel={c ? `Número de color ${c}` : 'Color del número automático'}
+              >
+                <Text style={[styles.muestraTexto, { color: c || textoDeLinea({ color: fondo }) }]}>
+                  {c ? '12' : 'A'}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+        <Campo
+          etiqueta="O escribe el color del número"
+          value={colorTexto}
+          onChangeText={(t) => setColorTexto(t.trim().toUpperCase())}
+          placeholder="Automático"
           autoCapitalize="characters"
           maxLength={7}
         />
@@ -208,7 +263,7 @@ export default function LineaAdminScreen() {
                 <Ionicons
                   name={sentido === 'ida' ? 'arrow-forward-circle' : 'arrow-back-circle'}
                   size={28}
-                  color={r ? linea.color : colors.textMuted}
+                  color={r ? acentoDeLinea(linea) : colors.textMuted}
                 />
                 <View style={styles.textos}>
                   <Text style={styles.recorridoTitulo}>{sentido === 'ida' ? 'Ida' : 'Vuelta'}</Text>
@@ -249,10 +304,13 @@ const crearEstilos = (colors: Colores) =>
       width: 40,
       height: 40,
       borderRadius: 20,
+      borderWidth: 1,
+      borderColor: colors.border,
       alignItems: 'center',
       justifyContent: 'center',
     },
     muestraElegida: { borderWidth: 3, borderColor: colors.text },
+    muestraTexto: { fontSize: 14, fontWeight: '800' },
     subtitulo: { fontSize: 17, fontWeight: '700', color: colors.text, marginTop: 8 },
     ayuda: { fontSize: 13, color: colors.textMuted },
     recorrido: {

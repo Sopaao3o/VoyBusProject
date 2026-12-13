@@ -24,6 +24,7 @@ import { usePantallaMapa } from '../../src/hooks/usePantallaMapa';
 import type { Colores } from '../../src/theme/colors';
 import { useColores, useEstilos } from '../../src/theme/useTema';
 import { horaLocal } from '../../src/utils/fechas';
+import { acentoDeLinea, contornoDeLinea } from '../../src/utils/colorLinea';
 import { caminoDelRecorrido, coordenadasMapa, partirCamino } from '../../src/utils/recorrido';
 
 const SEGUNDOS_ENTRE_ACTUALIZACIONES = 4;
@@ -237,10 +238,13 @@ export default function ViajeScreen() {
   }
 
   const estado = solicitud ? presentar(solicitud, colors) : null;
+  // La línea con los colores de su letrero real.
+  const lineaColores = { color: viaje.linea_color, color_texto: viaje.linea_color_texto };
+  const acento = acentoDeLinea(lineaColores);
   const micro = {
     viaje_id: viaje.id,
     vehiculo: { identificador: `Línea ${viaje.linea_codigo}` },
-    linea: { codigo: viaje.linea_codigo, color: viaje.linea_color },
+    linea: { codigo: viaje.linea_codigo, ...lineaColores },
     ultima_ubicacion: posicion,
     ubicacion_atrasada: ubicacion.informacion_atrasada,
   };
@@ -261,7 +265,7 @@ export default function ViajeScreen() {
           <>
             <Polyline
               coordinates={coordenadasMapa(falta)}
-              strokeColor={colors.surface}
+              strokeColor={contornoDeLinea(lineaColores, colors.surface)}
               strokeWidth={9}
             />
             <Polyline
@@ -275,7 +279,7 @@ export default function ViajeScreen() {
           <MarcadorParadero
             key={p.id}
             paradero={p}
-            color={p.superado ? GRIS_RECORRIDO : viaje.linea_color}
+            color={p.superado ? GRIS_RECORRIDO : acento}
             destacado={p.id === destinoMarcado}
             onPress={() => elegir(p.id)}
           />
@@ -313,7 +317,7 @@ export default function ViajeScreen() {
         encabezado={
           <View style={styles.encabezado}>
             <View style={styles.fila}>
-              <InsigniaLinea linea={{ codigo: viaje.linea_codigo, color: viaje.linea_color }} />
+              <InsigniaLinea linea={{ codigo: viaje.linea_codigo, ...lineaColores }} />
               <View style={styles.textos}>
                 <Text style={styles.titulo} numberOfLines={1}>
                   Hacia {final?.nombre ?? viaje.linea_nombre}
@@ -377,14 +381,14 @@ export default function ViajeScreen() {
                     accessibilityLabel={`Paradero ${p.orden}: ${p.nombre}`}
                     style={({ pressed }) => [
                       styles.paradero,
-                      activo && { backgroundColor: viaje.linea_color },
+                      activo && { backgroundColor: acento },
                       pressed && styles.presionado,
                     ]}
                   >
                     <Ionicons
                       name={activo ? 'radio-button-on' : 'radio-button-off'}
                       size={22}
-                      color={activo ? colors.surface : viaje.linea_color}
+                      color={activo ? colors.surface : acento}
                     />
                     <View style={styles.textos}>
                       <Text style={[styles.paraderoNombre, activo && styles.textoActivo]}>

@@ -141,6 +141,7 @@ function createViajesService(models, { ahora = () => new Date() } = {}) {
             linea_nombre: viaje.recorrido.linea.nombre,
             ultimo_orden_superado: viaje.ultimo_orden_superado,
             linea_color: viaje.recorrido.linea.color,
+            linea_color_texto: viaje.recorrido.linea.color_texto ?? null,
           },
           // Todo el recorrido (para el mapa): paraderos con `superado` y el trazado por calles.
           recorrido: {

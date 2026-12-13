@@ -533,6 +533,7 @@ async function generarCatalogo({ vias, paradas, definicion, rutear, informar = (
       codigo: def.codigo,
       nombre: def.nombre,
       color: def.color,
+      color_texto: def.color_texto ?? null,
       estado_servicio: 'activa',
       recorridos,
     });

@@ -393,6 +393,7 @@ function createNotificacionesAdminService(models, { ahora = () => new Date() } =
             codigo: viaje.recorrido.linea.codigo,
             nombre: viaje.recorrido.linea.nombre,
             color: viaje.recorrido.linea.color,
+            color_texto: viaje.recorrido.linea.color_texto ?? null,
           }
         : null,
       recorrido: viaje.recorrido

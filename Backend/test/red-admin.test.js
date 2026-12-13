@@ -106,6 +106,23 @@ test('ADM-01: crea una línea con código, nombre, color y estado, y aparece en 
   assert.ok(publicas.some((l) => l.codigo === '120'));
 });
 
+test('ADM-01: la línea guarda el color de su número (el del letrero) y se puede volver a automático', async () => {
+  const r = await nuevaLinea({ color: '#ffff00', color_texto: '#ff0000' });
+  assert.equal(r.status, 201);
+  assert.equal(r.body.data.color, '#FFFF00');
+  assert.equal(r.body.data.color_texto, '#FF0000');
+  const id = r.body.data.id;
+  const publica = (await call('GET', `/lineas/${id}`, { as: null })).body.data;
+  assert.equal(publica.color_texto, '#FF0000');
+
+  const cambiada = await call('PUT', `/admin/red/lineas/${id}`, { body: { color_texto: null } });
+  assert.equal(cambiada.status, 200);
+  assert.equal(cambiada.body.data.color_texto, null);
+  // Sin color_texto la línea queda en automático.
+  assert.equal((await nuevaLinea()).body.data.color_texto, null);
+  assert.equal((await nuevaLinea({ color_texto: 'rojo' })).status, 400);
+});
+
 test('ADM-01: el código de la línea no se repite (sin importar mayúsculas)', async () => {
   await nuevaLinea({ codigo: 'X10' });
   const repetida = await nuevaLinea({ codigo: 'x10' });

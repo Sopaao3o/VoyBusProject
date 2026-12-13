@@ -7,6 +7,8 @@ export interface Linea {
   codigo: string;
   nombre: string;
   color: string;
+  /** Color del número de la línea (el de su letrero real); null = automático. */
+  color_texto?: string | null;
   estado_servicio: EstadoServicio;
   aviso?: string;
   /** Primer y último paradero del recorrido de ida (no vienen dentro del detalle de un paradero). */
@@ -204,6 +206,7 @@ export interface ParaderosDisponibles {
     linea_nombre: string;
     ultimo_orden_superado: number;
     linea_color: string;
+    linea_color_texto?: string | null;
   };
   /** Todo el recorrido, para el mapa. */
   recorrido: {
@@ -365,6 +368,7 @@ export interface LineaFavorita {
   codigo: string;
   nombre: string;
   color: string;
+  color_texto?: string | null;
   /** Activa, suspendida o desactivada (el administrador puede desactivarla). */
   estado_servicio: string;
 }
@@ -509,7 +513,13 @@ export interface AvanceViaje {
 export interface VehiculoCirculacion {
   viaje_id: number;
   vehiculo: { id: number; identificador: string };
-  linea: { id: number; codigo: string; nombre: string; color: string };
+  linea: {
+    id: number;
+    codigo: string;
+    nombre: string;
+    color: string;
+    color_texto?: string | null;
+  };
   recorrido: { id: number; sentido: Sentido; destino: string | null };
   ultima_ubicacion: { latitud: number; longitud: number; registrado_en: string } | null;
   segundos_desde_actualizacion: number | null;
@@ -568,7 +578,13 @@ export interface EstadoFlotaSimulada {
 export interface MicroParaVincular {
   viaje_id: number;
   vehiculo: { id: number; identificador: string };
-  linea: { id: number; codigo: string; nombre: string; color: string };
+  linea: {
+    id: number;
+    codigo: string;
+    nombre: string;
+    color: string;
+    color_texto?: string | null;
+  };
   recorrido: { id: number; sentido: Sentido };
   destino: string | null;
 }
@@ -602,6 +618,7 @@ export interface LineaAdmin {
   codigo: string;
   nombre: string;
   color: string;
+  color_texto?: string | null;
   estado_servicio: EstadoLinea;
   recorridos: { id: number; sentido: Sentido; activo: boolean; total_paraderos: number }[];
 }
@@ -642,6 +659,7 @@ export interface LineaBody {
   codigo: string;
   nombre: string;
   color: string;
+  color_texto?: string | null;
   estado_servicio?: EstadoLinea;
 }
 
@@ -757,6 +775,7 @@ export interface LineaHistorial {
   codigo: string;
   nombre: string;
   color: string;
+  color_texto?: string | null;
   estado_servicio: EstadoLinea;
 }
 
@@ -848,6 +867,7 @@ export interface LineaAviso {
   codigo: string;
   nombre: string;
   color: string;
+  color_texto?: string | null;
   estado_servicio: EstadoLinea;
 }
 

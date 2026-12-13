@@ -22,6 +22,15 @@ const lineaBody = z.object({
   color: z
     .string({ error: 'El color es obligatorio' })
     .regex(/^#[0-9A-Fa-f]{6}$/, 'El color debe tener el formato #RRGGBB, por ejemplo #1E5FC9'),
+  // Color del número de la línea; null vuelve al automático (blanco o negro).
+  color_texto: z
+    .string({ error: 'El color del texto debe ser un texto' })
+    .regex(
+      /^#[0-9A-Fa-f]{6}$/,
+      'El color del texto debe tener el formato #RRGGBB, por ejemplo #FFFFFF',
+    )
+    .nullable()
+    .optional(),
   estado_servicio: z
     .enum(ESTADOS_LINEA, { error: `El estado debe ser: ${ESTADOS_LINEA.join(', ')}` })
     .optional(),
@@ -33,7 +42,7 @@ const lineaCambios = lineaBody.partial().refine((d) => Object.keys(d).length > 0
 const listaParaderos = z
   .array(z.number().int().positive(), { error: 'Elige los paraderos del recorrido, en orden' })
   .min(2, 'Un recorrido necesita al menos dos paraderos: inicio y término')
-  .max(60, 'Un recorrido admite hasta 60 paraderos')
+  .max(100, 'Un recorrido admite hasta 100 paraderos')
   .refine((ids) => new Set(ids).size === ids.length, {
     message: 'Un paradero no puede repetirse en el mismo recorrido',
   });

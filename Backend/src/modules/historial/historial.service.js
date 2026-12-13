@@ -15,6 +15,7 @@ const presentarLinea = (linea) => ({
   codigo: linea.codigo,
   nombre: linea.nombre,
   color: linea.color,
+  color_texto: linea.color_texto ?? null,
   estado_servicio: linea.estado_servicio,
 });
 

@@ -21,6 +21,7 @@ import { useEnVivo } from '../../src/hooks/useEnVivo';
 import { usePantallaMapa } from '../../src/hooks/usePantallaMapa';
 import type { Colores } from '../../src/theme/colors';
 import { useColores, useEstilos } from '../../src/theme/useTema';
+import { acentoDeLinea, contornoDeLinea } from '../../src/utils/colorLinea';
 import { caminoDelRecorrido, coordenadasMapa } from '../../src/utils/recorrido';
 
 const ALTURAS = [0.42, 0.88];
@@ -95,13 +96,20 @@ export default function LineaScreen() {
     );
   }
 
+  // Detalles con el color de la línea (o el de su texto, si es tan clara que no se vería).
+  const acento = acentoDeLinea(linea);
+
   return (
     <View style={styles.pantalla}>
       <Stack.Screen options={{ headerShown: false, title: `Línea ${linea.codigo}` }} />
       <Mapa ref={mapa} onMapReady={() => setMapaListo(true)}>
         {puntos.length > 1 && (
           <>
-            <Polyline coordinates={puntos} strokeColor={colors.surface} strokeWidth={9} />
+            <Polyline
+              coordinates={puntos}
+              strokeColor={contornoDeLinea(linea, colors.surface)}
+              strokeWidth={9}
+            />
             <Polyline coordinates={puntos} strokeColor={linea.color} strokeWidth={5} />
           </>
         )}
@@ -109,7 +117,7 @@ export default function LineaScreen() {
           <MarcadorParadero
             key={p.id}
             paradero={p}
-            color={linea.color}
+            color={acento}
             orden={p.orden}
             onPress={() => router.push(`/paradero/${p.id}`)}
           />
@@ -207,7 +215,7 @@ export default function LineaScreen() {
                   accessibilityRole="button"
                   accessibilityLabel={`Micro ${v.vehiculo.identificador}`}
                 >
-                  <Ionicons name="bus" size={20} color={linea.color} />
+                  <Ionicons name="bus" size={20} color={acento} />
                   <View style={styles.textos}>
                     <Text style={styles.paraderoNombre}>
                       {v.vehiculo.identificador}
@@ -230,19 +238,16 @@ export default function LineaScreen() {
               >
                 <View style={styles.tramo}>
                   <View
-                    style={[
-                      styles.linea,
-                      { backgroundColor: i === 0 ? 'transparent' : linea.color },
-                    ]}
+                    style={[styles.linea, { backgroundColor: i === 0 ? 'transparent' : acento }]}
                   />
-                  <View style={[styles.orden, { borderColor: linea.color }]}>
-                    <Text style={[styles.ordenTexto, { color: linea.color }]}>{p.orden}</Text>
+                  <View style={[styles.orden, { borderColor: acento }]}>
+                    <Text style={[styles.ordenTexto, { color: acento }]}>{p.orden}</Text>
                   </View>
                   <View
                     style={[
                       styles.linea,
                       {
-                        backgroundColor: i === paraderos.length - 1 ? 'transparent' : linea.color,
+                        backgroundColor: i === paraderos.length - 1 ? 'transparent' : acento,
                       },
                     ]}
                   />

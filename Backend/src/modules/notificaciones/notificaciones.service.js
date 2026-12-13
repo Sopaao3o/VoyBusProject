@@ -316,6 +316,7 @@ function createNotificacionesService(models, { ahora = () => new Date() } = {}) 
                   codigo: viaje.recorrido.linea.codigo,
                   nombre: viaje.recorrido.linea.nombre,
                   color: viaje.recorrido.linea.color,
+                  color_texto: viaje.recorrido.linea.color_texto ?? null,
                 }
               : null,
             recorrido: viaje.recorrido
@@ -339,6 +340,7 @@ function createNotificacionesService(models, { ahora = () => new Date() } = {}) 
             codigo: linea.codigo,
             nombre: linea.nombre,
             color: linea.color,
+            color_texto: linea.color_texto ?? null,
             estado_servicio: linea.estado_servicio,
           }
         : null,

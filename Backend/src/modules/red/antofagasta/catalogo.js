@@ -24,7 +24,7 @@ const FUENTE = {
     'Letreros Únicos de Recorrido, Perímetro de Exclusión de Antofagasta (DTPR, Ministerio de Transportes)',
   calles: '© colaboradores de OpenStreetMap (ODbL) — https://www.openstreetmap.org/copyright',
   trazado: 'OSRM (Open Source Routing Machine)',
-  nota: 'Trazados y paraderos generados automáticamente a partir de los itinerarios oficiales: son aproximados. Días, horarios y colores son de demostración.',
+  nota: 'Trazados y paraderos generados automáticamente a partir de los itinerarios oficiales: son aproximados. Días y horarios son de demostración; los colores son los de los letreros reales.',
 };
 
 /** Cada recorrido debe pasar por sus paraderos (si no, la app lo dibujaría en tramos rectos). */

@@ -22,6 +22,7 @@ function lineaPublica(l) {
     codigo: l.codigo,
     nombre: l.nombre,
     color: l.color,
+    color_texto: l.color_texto ?? null,
     estado_servicio: l.estado_servicio,
   };
   if (l.estado_servicio === 'suspendida') out.aviso = AVISO_SUSPENDIDA;

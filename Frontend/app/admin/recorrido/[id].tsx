@@ -33,6 +33,7 @@ import { MarcadorParadero } from '../../../src/components/mapa/MarcadorParadero'
 import { useApi } from '../../../src/hooks/useApi';
 import { normalizarBusqueda } from '../../../src/utils/textos';
 import { fechaHora } from '../../../src/utils/fechas';
+import { acentoDeLinea, contornoDeLinea } from '../../../src/utils/colorLinea';
 import { caminoDelRecorrido, coordenadasMapa } from '../../../src/utils/recorrido';
 import type { Colores } from '../../../src/theme/colors';
 import { useColores, useEstilos } from '../../../src/theme/useTema';
@@ -218,12 +219,16 @@ export default function RecorridoAdminScreen() {
         <Mapa ref={mapa} scrollEnabled={false} zoomEnabled={false}>
           {puntos.length > 1 && (
             <>
-              <Polyline coordinates={puntos} strokeColor={colors.surface} strokeWidth={8} />
+              <Polyline
+                coordinates={puntos}
+                strokeColor={contornoDeLinea(linea, colors.surface)}
+                strokeWidth={8}
+              />
               <Polyline coordinates={puntos} strokeColor={linea.color} strokeWidth={4} />
             </>
           )}
           {enOrden.map((p, i) => (
-            <MarcadorParadero key={p.id} paradero={p} color={linea.color} orden={i + 1} />
+            <MarcadorParadero key={p.id} paradero={p} color={acentoDeLinea(linea)} orden={i + 1} />
           ))}
         </Mapa>
       </View>
@@ -299,8 +304,8 @@ export default function RecorridoAdminScreen() {
       </Text>
       {enOrden.map((p, i) => (
         <View key={p.id} style={styles.parada}>
-          <View style={[styles.orden, { borderColor: linea.color }]}>
-            <Text style={[styles.ordenTexto, { color: linea.color }]}>{i + 1}</Text>
+          <View style={[styles.orden, { borderColor: acentoDeLinea(linea) }]}>
+            <Text style={[styles.ordenTexto, { color: acentoDeLinea(linea) }]}>{i + 1}</Text>
           </View>
           <View style={styles.textos}>
             <Text style={styles.paradaNombre}>{p.nombre}</Text>

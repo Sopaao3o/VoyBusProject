@@ -30,6 +30,7 @@ import { useGpsConductor } from '../../../src/session/GpsConductor';
 import type { Colores } from '../../../src/theme/colors';
 import { useColores, useEstilos } from '../../../src/theme/useTema';
 import { horaLocal } from '../../../src/utils/fechas';
+import { acentoDeLinea, contornoDeLinea } from '../../../src/utils/colorLinea';
 import { caminoDelRecorrido, coordenadasMapa, partirCamino } from '../../../src/utils/recorrido';
 
 const SEGUNDOS_ENTRE_ACTUALIZACIONES = 5;
@@ -118,6 +119,8 @@ export default function ViajeEnRutaScreen() {
   }
 
   const color = linea.datos.color;
+  // Detalles con el color de la línea (o el de su texto, si es tan clara que no se vería).
+  const acento = acentoDeLinea(linea.datos);
   const conParada = new Map(pendientes.map((p) => [p.paradero.id, p.total]));
   const siguiente = gps.avance?.siguiente_paradero ?? null;
   const paradaEnSiguiente = siguiente ? (conParada.get(siguiente.id) ?? 0) : 0;
@@ -169,7 +172,7 @@ export default function ViajeEnRutaScreen() {
   const micro = {
     viaje_id: viajeId,
     vehiculo: { identificador: 'Tu micro' },
-    linea: { codigo: linea.datos.codigo, color },
+    linea: { codigo: linea.datos.codigo, color, color_texto: linea.datos.color_texto },
     ultima_ubicacion: posicion,
     ubicacion_atrasada: gps.estado !== 'activo',
   };
@@ -202,7 +205,7 @@ export default function ViajeEnRutaScreen() {
           <>
             <Polyline
               coordinates={coordenadasMapa(falta)}
-              strokeColor={colors.surface}
+              strokeColor={contornoDeLinea(linea.datos, colors.surface)}
               strokeWidth={11}
             />
             <Polyline coordinates={coordenadasMapa(falta)} strokeColor={color} strokeWidth={6} />
@@ -217,7 +220,7 @@ export default function ViajeEnRutaScreen() {
                 ? GRIS_RECORRIDO
                 : conParada.has(p.id)
                   ? colors.accent
-                  : color
+                  : acento
             }
             orden={conParada.get(p.id)}
             destacado={p.id === siguiente?.id}
@@ -244,7 +247,7 @@ export default function ViajeEnRutaScreen() {
         encabezado={
           <View style={styles.encabezado}>
             <View style={styles.fila}>
-              <InsigniaLinea linea={{ codigo: linea.datos.codigo, color }} />
+              <InsigniaLinea linea={linea.datos} />
               <Text style={styles.hacia} numberOfLines={1}>
                 Hacia {final?.nombre}
               </Text>

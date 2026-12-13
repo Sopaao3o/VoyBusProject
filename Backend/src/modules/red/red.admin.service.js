@@ -139,6 +139,7 @@ function createRedAdminService(
     codigo: l.codigo,
     nombre: l.nombre,
     color: l.color,
+    color_texto: l.color_texto ?? null,
     estado_servicio: l.estado_servicio,
   });
 
@@ -216,6 +217,7 @@ function createRedAdminService(
           {
             ...datos,
             color: datos.color.toUpperCase(),
+            color_texto: datos.color_texto ? datos.color_texto.toUpperCase() : null,
             estado_servicio: datos.estado_servicio ?? 'activa',
           },
           { transaction },
@@ -233,7 +235,11 @@ function createRedAdminService(
           throw conflict(`Ya existe una línea con el código ${cambios.codigo}`);
         }
         await linea.update(
-          { ...cambios, ...(cambios.color ? { color: cambios.color.toUpperCase() } : {}) },
+          {
+            ...cambios,
+            ...(cambios.color ? { color: cambios.color.toUpperCase() } : {}),
+            ...(cambios.color_texto ? { color_texto: cambios.color_texto.toUpperCase() } : {}),
+          },
           { transaction },
         );
         return lineaCompleta(id, transaction);

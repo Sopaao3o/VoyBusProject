@@ -13,8 +13,21 @@ const ARCHIVO_ANTOFAGASTA = path.join(__dirname, 'antofagasta.json');
 const PASSWORD_DEMO = 'Clave123!';
 
 const LINEAS = [
-  { codigo: '103', nombre: 'Costanera – Universidad', color: '#1E5FC9', estado_servicio: 'activa' },
-  { codigo: '107', nombre: 'Centro – Terminal Norte', color: '#3D9BE0', estado_servicio: 'activa' },
+  // 103 y 107 con los colores de sus letreros reales en Antofagasta.
+  {
+    codigo: '103',
+    nombre: 'Costanera – Universidad',
+    color: '#FFFF00',
+    color_texto: '#000000',
+    estado_servicio: 'activa',
+  },
+  {
+    codigo: '107',
+    nombre: 'Centro – Terminal Norte',
+    color: '#0000FF',
+    color_texto: '#FFFFFF',
+    estado_servicio: 'activa',
+  },
   {
     codigo: '211',
     nombre: 'Sur – Zona Industrial',

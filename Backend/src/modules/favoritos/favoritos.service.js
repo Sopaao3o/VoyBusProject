@@ -81,6 +81,7 @@ function createFavoritosService({ Favorito, Paradero, Linea }) {
           codigo: l.codigo,
           nombre: l.nombre,
           color: l.color,
+          color_texto: l.color_texto ?? null,
           estado_servicio: l.estado_servicio,
         }))
         .sort((a, b) => a.codigo.localeCompare(b.codigo, 'es'));
