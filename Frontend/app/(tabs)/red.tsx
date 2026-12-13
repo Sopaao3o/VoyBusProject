@@ -8,12 +8,14 @@ import { Cargando, ErrorMensaje, Vacio } from '../../src/components/Estados';
 import { InsigniaLinea } from '../../src/components/Etiquetas';
 import { Boton } from '../../src/components/Formulario';
 import { useApi } from '../../src/hooks/useApi';
-import { colors } from '../../src/theme/colors';
+import type { Colores } from '../../src/theme/colors';
+import { useColores, useEstilos } from '../../src/theme/useTema';
 import { ETIQUETA_ESTADO_LINEA } from '../../src/utils/textos';
 
 type Vista = 'lineas' | 'paraderos';
 
 function Estado({ texto, activo }: { texto: string; activo: boolean }) {
+  const styles = useEstilos(crearEstilos);
   return (
     <Text style={[styles.estado, activo ? styles.estadoActivo : styles.estadoInactivo]}>
       {texto}
@@ -24,6 +26,8 @@ function Estado({ texto, activo }: { texto: string; activo: boolean }) {
 // ADM-01: el administrador ve todas las líneas y paraderos (también los desactivados) y
 // entra a crearlos o editarlos.
 export default function RedScreen() {
+  const colors = useColores();
+  const styles = useEstilos(crearEstilos);
   const router = useRouter();
   const [vista, setVista] = useState<Vista>('lineas');
   const lineas = useApi(listarLineasAdmin);
@@ -159,53 +163,54 @@ export default function RedScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  pantalla: { flex: 1, backgroundColor: colors.background },
-  cabecera: { padding: 16, paddingBottom: 8, gap: 12 },
-  vistas: {
-    flexDirection: 'row',
-    backgroundColor: colors.surface,
-    borderRadius: 12,
-    padding: 4,
-    gap: 4,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  vista: { flex: 1, paddingVertical: 9, borderRadius: 9, alignItems: 'center' },
-  vistaActiva: { backgroundColor: colors.primary },
-  vistaTexto: { fontSize: 15, fontWeight: '600', color: colors.text },
-  vistaTextoActiva: { color: colors.surface },
-  lista: { paddingHorizontal: 16, paddingBottom: 24, gap: 8 },
-  fila: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    backgroundColor: colors.surface,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: 12,
-  },
-  presionada: { opacity: 0.6 },
-  antofagasta: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    backgroundColor: '#E8F0FC',
-    borderRadius: 12,
-    padding: 12,
-  },
-  textos: { flex: 1, gap: 2 },
-  titulo: { fontSize: 16, fontWeight: '600', color: colors.text },
-  dato: { fontSize: 13, color: colors.textMuted },
-  estado: {
-    fontSize: 12,
-    fontWeight: '700',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 8,
-    overflow: 'hidden',
-  },
-  estadoActivo: { backgroundColor: '#E3F4EA', color: '#1F7A45' },
-  estadoInactivo: { backgroundColor: colors.warningBg, color: colors.warning },
-});
+const crearEstilos = (colors: Colores) =>
+  StyleSheet.create({
+    pantalla: { flex: 1, backgroundColor: colors.background },
+    cabecera: { padding: 16, paddingBottom: 8, gap: 12 },
+    vistas: {
+      flexDirection: 'row',
+      backgroundColor: colors.surface,
+      borderRadius: 12,
+      padding: 4,
+      gap: 4,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    vista: { flex: 1, paddingVertical: 9, borderRadius: 9, alignItems: 'center' },
+    vistaActiva: { backgroundColor: colors.primary },
+    vistaTexto: { fontSize: 15, fontWeight: '600', color: colors.text },
+    vistaTextoActiva: { color: colors.surface },
+    lista: { paddingHorizontal: 16, paddingBottom: 24, gap: 8 },
+    fila: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+      backgroundColor: colors.surface,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: colors.border,
+      padding: 12,
+    },
+    presionada: { opacity: 0.6 },
+    antofagasta: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+      backgroundColor: colors.surfaceAlt,
+      borderRadius: 12,
+      padding: 12,
+    },
+    textos: { flex: 1, gap: 2 },
+    titulo: { fontSize: 16, fontWeight: '600', color: colors.text },
+    dato: { fontSize: 13, color: colors.textMuted },
+    estado: {
+      fontSize: 12,
+      fontWeight: '700',
+      paddingHorizontal: 8,
+      paddingVertical: 4,
+      borderRadius: 8,
+      overflow: 'hidden',
+    },
+    estadoActivo: { backgroundColor: colors.exitoBg, color: colors.exito },
+    estadoInactivo: { backgroundColor: colors.warningBg, color: colors.warning },
+  });

@@ -13,8 +13,10 @@ import type { ResultadoCambioRed } from '../../src/api/tipos';
 import { Cargando, ErrorMensaje } from '../../src/components/Estados';
 import { Boton } from '../../src/components/Formulario';
 import { useApi } from '../../src/hooks/useApi';
-import { colors } from '../../src/theme/colors';
+import type { Colores } from '../../src/theme/colors';
+import { useColores, useEstilos } from '../../src/theme/useTema';
 import { fechaHora } from '../../src/utils/fechas';
+import { plural } from '../../src/utils/textos';
 
 const CONSULTA_MS = 2000;
 
@@ -26,11 +28,12 @@ const FASES = {
 
 function resumen(r: ResultadoCambioRed) {
   const partes = [
-    r.lineas_creadas && `${r.lineas_creadas} líneas nuevas`,
-    r.lineas_actualizadas && `${r.lineas_actualizadas} actualizadas`,
-    r.lineas_desactivadas && `${r.lineas_desactivadas} desactivadas`,
-    r.paraderos_creados && `${r.paraderos_creados} paraderos nuevos`,
-    r.paraderos_desactivados && `${r.paraderos_desactivados} paraderos desactivados`,
+    r.lineas_creadas && plural(r.lineas_creadas, 'línea nueva', 'líneas nuevas'),
+    r.lineas_actualizadas && plural(r.lineas_actualizadas, 'actualizada', 'actualizadas'),
+    r.lineas_desactivadas && plural(r.lineas_desactivadas, 'desactivada', 'desactivadas'),
+    r.paraderos_creados && plural(r.paraderos_creados, 'paradero nuevo', 'paraderos nuevos'),
+    r.paraderos_desactivados &&
+      plural(r.paraderos_desactivados, 'paradero desactivado', 'paraderos desactivados'),
   ].filter(Boolean);
   return partes.length ? `${partes.join(', ')}.` : 'No hubo cambios.';
 }
@@ -40,6 +43,8 @@ function resumen(r: ResultadoCambioRed) {
 // tarda un par de minutos y aquí se ve el avance. También se puede cargar la red ya generada
 // o volver a la red de prueba. Nada se borra: lo que no es de la red elegida se desactiva.
 export default function RedAntofagastaScreen() {
+  const colors = useColores();
+  const styles = useEstilos(crearEstilos);
   const { datos, cargando, error, recargar } = useApi(estadoRed);
   const [ocupado, setOcupado] = useState(false);
   const enCurso = datos?.tarea.estado === 'en_curso';
@@ -123,7 +128,7 @@ export default function RedAntofagastaScreen() {
         <Ionicons
           name={actual === 'antofagasta' ? 'checkmark-circle' : 'flask'}
           size={28}
-          color={actual === 'antofagasta' ? '#1F8A4C' : colors.warning}
+          color={actual === 'antofagasta' ? colors.exito : colors.warning}
         />
         <View style={styles.textos}>
           <Text style={styles.etiqueta}>RED ACTIVA</Text>
@@ -231,29 +236,30 @@ export default function RedAntofagastaScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  contenido: { padding: 16, gap: 14, paddingBottom: 40 },
-  tarjeta: {
-    flexDirection: 'row',
-    gap: 12,
-    backgroundColor: colors.surface,
-    borderRadius: 14,
-    padding: 14,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  textos: { flex: 1, gap: 2 },
-  etiqueta: { fontSize: 12, fontWeight: '800', letterSpacing: 0.5, color: colors.textMuted },
-  titulo: { fontSize: 18, fontWeight: '700', color: colors.text },
-  dato: { fontSize: 14, color: colors.textMuted },
-  ayuda: { fontSize: 12, color: colors.textMuted },
-  avance: { backgroundColor: colors.surface, borderRadius: 14, padding: 14, gap: 8 },
-  barra: { height: 10, borderRadius: 5, backgroundColor: colors.border, overflow: 'hidden' },
-  relleno: { height: 10, borderRadius: 5, backgroundColor: colors.primary },
-  resultado: { borderRadius: 14, padding: 14, gap: 6, borderWidth: 2 },
-  bien: { borderColor: '#1F8A4C', backgroundColor: colors.surface },
-  mal: { borderColor: colors.accent, backgroundColor: colors.surface },
-  resultadoTitulo: { fontSize: 16, fontWeight: '700', color: '#1F8A4C' },
-  aviso: { fontSize: 13, color: colors.warning },
-  acciones: { gap: 10 },
-});
+const crearEstilos = (colors: Colores) =>
+  StyleSheet.create({
+    contenido: { padding: 16, gap: 14, paddingBottom: 40 },
+    tarjeta: {
+      flexDirection: 'row',
+      gap: 12,
+      backgroundColor: colors.surface,
+      borderRadius: 14,
+      padding: 14,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    textos: { flex: 1, gap: 2 },
+    etiqueta: { fontSize: 12, fontWeight: '800', letterSpacing: 0.5, color: colors.textMuted },
+    titulo: { fontSize: 18, fontWeight: '700', color: colors.text },
+    dato: { fontSize: 14, color: colors.textMuted },
+    ayuda: { fontSize: 12, color: colors.textMuted },
+    avance: { backgroundColor: colors.surface, borderRadius: 14, padding: 14, gap: 8 },
+    barra: { height: 10, borderRadius: 5, backgroundColor: colors.border, overflow: 'hidden' },
+    relleno: { height: 10, borderRadius: 5, backgroundColor: colors.primary },
+    resultado: { borderRadius: 14, padding: 14, gap: 6, borderWidth: 2 },
+    bien: { borderColor: colors.exito, backgroundColor: colors.surface },
+    mal: { borderColor: colors.accent, backgroundColor: colors.surface },
+    resultadoTitulo: { fontSize: 16, fontWeight: '700', color: colors.exito },
+    aviso: { fontSize: 13, color: colors.warning },
+    acciones: { gap: 10 },
+  });

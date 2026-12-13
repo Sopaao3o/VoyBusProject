@@ -204,3 +204,83 @@ test('catálogo antofagasta: se carga en la base y cada recorrido pasa por sus p
   }
   await sequelize.close();
 });
+
+// ── Depuración: rodeos y nombres de terminales ──
+
+const { depurarCatalogo, quitarBucles } = require('../src/modules/red/antofagasta/depurar');
+
+test('depurar: corta el tramo en que la micro vuelve al mismo punto', () => {
+  // Sube 600 m, vuelve al inicio y después sigue hacia el este 600 m.
+  const ida = [ll(0, 0), ll(0, 300), ll(0, 600), ll(0, 300), ll(0, 5), ll(300, 0), ll(600, 0)];
+  const { trazado, cortados_m: cortados } = quitarBucles(ida);
+  assert.deepEqual(trazado, [ll(0, 0), ll(300, 0), ll(600, 0)]);
+  assert.ok(cortados > 1100 && cortados < 1300, String(cortados));
+  // Un trazado sin bucles queda igual.
+  assert.equal(quitarBucles([ll(0, 0), ll(0, 500), ll(500, 500)]).cortados_m, 0);
+});
+
+test('depurar: quita los paraderos del rodeo, suma los de otras líneas y ordena los terminales', () => {
+  const paradero = (codigo, nombre, x, y) => [codigo, nombre, ...ll(x, y)];
+  const catalogo = {
+    lineas: [
+      {
+        codigo: '901',
+        recorridos: {
+          ida: {
+            // Bucle de 1,2 km al comienzo (con el paradero AF-002), después 1,5 km al este.
+            trazado: [ll(0, 0), ll(0, 600), ll(0, 0), ll(1500, 0)],
+            paraderos: ['AF-001', 'AF-002', 'AF-004'],
+          },
+        },
+      },
+      {
+        codigo: '902',
+        recorridos: {
+          ida: { trazado: [ll(700, 0), ll(800, 0)], paraderos: ['AF-003', 'AF-005'] },
+          vuelta: { trazado: [ll(800, 0), ll(700, 0)], paraderos: ['AF-006', 'AF-003'] },
+        },
+      },
+    ],
+    paraderos: [
+      paradero('AF-001', 'Terminal Norte (hacia el sur)', 0, 0),
+      paradero('AF-002', 'Calle Uno / Dos', 0, 600),
+      paradero('AF-003', 'Avenida Tres / Cuatro', 700, 0),
+      paradero('AF-004', 'Terminal Este', 1500, 0),
+      paradero('AF-005', 'Terminal Sur 2', 800, 3),
+      paradero('AF-006', 'Terminal Sur (hacia el norte)', 800, -3),
+    ],
+  };
+  const { cambios } = depurarCatalogo(catalogo);
+  const ida = catalogo.lineas[0].recorridos.ida;
+  assert.equal(ida.trazado.length, 2);
+  // AF-002 quedaba en el rodeo; AF-003 (de la 902) está en el tramo largo y se suma.
+  assert.deepEqual(ida.paraderos, ['AF-001', 'AF-003', 'AF-004']);
+  assert.ok(!catalogo.paraderos.some(([c]) => c === 'AF-002'));
+  const nombres = Object.fromEntries(catalogo.paraderos.map(([c, n]) => [c, n]));
+  assert.equal(nombres['AF-001'], 'Terminal Norte');
+  // Dos terminales distintos de la misma línea con el mismo nombre: llegada y salida.
+  assert.equal(nombres['AF-005'], 'Terminal Sur (línea 902, llegada)');
+  assert.equal(nombres['AF-006'], 'Terminal Sur (línea 902, salida)');
+  assert.ok(
+    cambios.some((c) => /rodeo de 1\.2 km/.test(c)),
+    cambios.join('\n'),
+  );
+  // Depurar otra vez no cambia nada.
+  assert.equal(depurarCatalogo(catalogo).cambios.length, 0);
+});
+
+test('catálogo antofagasta: sin rodeos ni nombres repetidos', () => {
+  if (!fs.existsSync(ARCHIVO_ANTOFAGASTA)) return;
+  const catalogo = JSON.parse(fs.readFileSync(ARCHIVO_ANTOFAGASTA, 'utf8'));
+  for (const l of catalogo.lineas) {
+    for (const [sentido, r] of Object.entries(l.recorridos)) {
+      assert.equal(
+        quitarBucles(r.trazado).cortados_m,
+        0,
+        `Línea ${l.codigo} ${sentido} tiene un rodeo`,
+      );
+    }
+  }
+  const nombres = catalogo.paraderos.map(([, n]) => n);
+  assert.equal(new Set(nombres).size, nombres.length);
+});

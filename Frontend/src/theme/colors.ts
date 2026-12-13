@@ -1,7 +1,6 @@
 // Paleta de VoyBus (variante azul, inspirada en las micros de Antofagasta).
-// ACC-06: dos paletas para el tema claro y oscuro. `colors` sigue siendo la paleta clara para
-// las pantallas que todavía usan colores fijos; las pantallas nuevas usan `usePreferencias()` y
-// su `colores` para cambiar al instante cuando se elige otro tema.
+// ACC-06: dos paletas para el tema claro y oscuro. Las pantallas toman la del tema elegido con
+// `useColores()` / `useEstilos()` (src/theme/useTema.ts) o con `usePreferencias().colores`.
 
 export interface Colores {
   primary: string;
@@ -77,5 +76,5 @@ const oscuro: Colores = {
 
 export const paletas: Record<TemaEfectivo, Colores> = { claro, oscuro };
 
-/** Paleta clara compartida por las pantallas que aún no siguen el tema elegido. */
+/** La paleta clara, para lo que se dibuja fuera de una pantalla (no sigue el tema). */
 export const colors = claro;

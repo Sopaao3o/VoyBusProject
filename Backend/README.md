@@ -25,7 +25,7 @@ Comprobar: <http://localhost:3000/api/health> y <http://localhost:3000/api/v1/li
 | `npm run db:migrar`            | Aplica las migraciones pendientes                              |
 | `npm run db:reset`             | Borra la base, aplica las migraciones y carga datos de ejemplo |
 | `npm run catalogo:antofagasta` | Genera el catálogo de líneas reales de Antofagasta             |
-| `npm test`                     | Ejecuta las pruebas automáticas (282)                          |
+| `npm test`                     | Ejecuta las pruebas automáticas (286)                          |
 | `npm run lint`                 | Revisa el código con ESLint                                    |
 | `npm run format`               | Da formato a todos los archivos con Prettier                   |
 | `npm run format:check`         | Comprueba el formato sin modificar nada                        |
@@ -856,6 +856,10 @@ npm run db:reset
   la micro dobla y, si falta, intermedios), con nombres como "Avenida Angamos / Uribe".
 - Al terminar muestra lo que conviene revisar y deja `data/antofagasta-vista-previa.geojson`
   para verlo en <https://geojson.io>. Cualquier detalle se corrige después desde la app (ADM-01).
+- Después de trazar, el generador **depura** el catálogo: corta los rodeos (tramos en que la
+  micro vuelve a un punto por el que ya pasó), quita los paraderos que quedaban en ellos y
+  ordena los nombres de los terminales. Para depurar el catálogo ya generado sin internet:
+  `npm run catalogo:antofagasta -- --depurar`.
 - Trazados y paraderos son aproximados; días, horarios y colores son de demostración.
 
 ## Avisos de parada (VEH-02)

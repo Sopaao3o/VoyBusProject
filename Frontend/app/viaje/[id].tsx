@@ -21,7 +21,8 @@ import { MarcadorVehiculo } from '../../src/components/mapa/MarcadorVehiculo';
 import { PanelInferior } from '../../src/components/mapa/PanelInferior';
 import { useApi } from '../../src/hooks/useApi';
 import { usePantallaMapa } from '../../src/hooks/usePantallaMapa';
-import { colors } from '../../src/theme/colors';
+import type { Colores } from '../../src/theme/colors';
+import { useColores, useEstilos } from '../../src/theme/useTema';
 import { horaLocal } from '../../src/utils/fechas';
 import { caminoDelRecorrido, coordenadasMapa, partirCamino } from '../../src/utils/recorrido';
 
@@ -30,7 +31,7 @@ const ALTURAS = [0.34, 0.82];
 const GRIS_RECORRIDO = '#9AA5B5';
 
 /** Texto, ícono y color del estado de la solicitud. */
-function presentar(s: SolicitudParada) {
+function presentar(s: SolicitudParada, colors: Colores) {
   if (s.estado === 'proxima') {
     return {
       texto: 'Tu parada es la próxima',
@@ -57,6 +58,8 @@ function presentar(s: SolicitudParada) {
 // sin ubicación reciente, se avisa que la información puede estar atrasada.
 // VIA-01: desde aquí también se baja de la micro (desvincularse).
 export default function ViajeScreen() {
+  const colors = useColores();
+  const styles = useEstilos(crearEstilos);
   usePantallaMapa();
   const { id } = useLocalSearchParams<{ id: string }>();
   const viajeId = Number(id);
@@ -233,7 +236,7 @@ export default function ViajeScreen() {
     );
   }
 
-  const estado = solicitud ? presentar(solicitud) : null;
+  const estado = solicitud ? presentar(solicitud, colors) : null;
   const micro = {
     viaje_id: viaje.id,
     vehiculo: { identificador: `Línea ${viaje.linea_codigo}` },
@@ -390,7 +393,9 @@ export default function ViajeScreen() {
                       <Text style={[styles.codigo, activo && styles.textoActivo]}>
                         {p.orden - viaje.ultimo_orden_superado - 1 === 0
                           ? 'Próximo paradero'
-                          : `En ${p.orden - viaje.ultimo_orden_superado - 1} paraderos`}
+                          : p.orden - viaje.ultimo_orden_superado - 1 === 1
+                            ? 'Después del próximo'
+                            : `En ${p.orden - viaje.ultimo_orden_superado - 1} paraderos`}
                       </Text>
                     </View>
                   </Pressable>
@@ -425,61 +430,62 @@ export default function ViajeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  pantalla: { flex: 1, backgroundColor: colors.background },
-  fin: { flex: 1, padding: 24, justifyContent: 'center', gap: 12 },
-  arriba: { position: 'absolute', left: 16 },
-  derecha: { position: 'absolute', right: 16 },
-  atrasada: {
-    position: 'absolute',
-    left: 16,
-    right: 16,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    backgroundColor: colors.warningBg,
-    borderRadius: 12,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    elevation: 4,
-  },
-  atrasadaTexto: { flex: 1, color: colors.warning, fontSize: 13, fontWeight: '600' },
-  encabezado: { paddingHorizontal: 16, gap: 12, paddingBottom: 10 },
-  fila: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  textos: { flex: 1, gap: 2 },
-  titulo: { fontSize: 18, fontWeight: '700', color: colors.text },
-  dato: { color: colors.textMuted, fontSize: 14 },
-  pregunta: { fontSize: 16, fontWeight: '600', color: colors.text },
-  estado: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    borderWidth: 2,
-    borderRadius: 14,
-    padding: 12,
-  },
-  estadoTexto: { fontSize: 17, fontWeight: '800' },
-  contenido: { paddingHorizontal: 16, paddingBottom: 16, gap: 6 },
-  subtitulo: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: colors.textMuted,
-    letterSpacing: 0.5,
-    marginTop: 4,
-    marginBottom: 2,
-  },
-  paradero: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    minHeight: 56,
-    paddingHorizontal: 12,
-    borderRadius: 12,
-    backgroundColor: colors.background,
-  },
-  presionado: { opacity: 0.7 },
-  paraderoNombre: { fontSize: 15, fontWeight: '600', color: colors.text },
-  codigo: { fontSize: 12, color: colors.textMuted },
-  textoActivo: { color: colors.surface },
-  acciones: { gap: 8, marginTop: 12 },
-});
+const crearEstilos = (colors: Colores) =>
+  StyleSheet.create({
+    pantalla: { flex: 1, backgroundColor: colors.background },
+    fin: { flex: 1, padding: 24, justifyContent: 'center', gap: 12 },
+    arriba: { position: 'absolute', left: 16 },
+    derecha: { position: 'absolute', right: 16 },
+    atrasada: {
+      position: 'absolute',
+      left: 16,
+      right: 16,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+      backgroundColor: colors.warningBg,
+      borderRadius: 12,
+      paddingHorizontal: 12,
+      paddingVertical: 10,
+      elevation: 4,
+    },
+    atrasadaTexto: { flex: 1, color: colors.warning, fontSize: 13, fontWeight: '600' },
+    encabezado: { paddingHorizontal: 16, gap: 12, paddingBottom: 10 },
+    fila: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+    textos: { flex: 1, gap: 2 },
+    titulo: { fontSize: 18, fontWeight: '700', color: colors.text },
+    dato: { color: colors.textMuted, fontSize: 14 },
+    pregunta: { fontSize: 16, fontWeight: '600', color: colors.text },
+    estado: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+      borderWidth: 2,
+      borderRadius: 14,
+      padding: 12,
+    },
+    estadoTexto: { fontSize: 17, fontWeight: '800' },
+    contenido: { paddingHorizontal: 16, paddingBottom: 16, gap: 6 },
+    subtitulo: {
+      fontSize: 12,
+      fontWeight: '700',
+      color: colors.textMuted,
+      letterSpacing: 0.5,
+      marginTop: 4,
+      marginBottom: 2,
+    },
+    paradero: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+      minHeight: 56,
+      paddingHorizontal: 12,
+      borderRadius: 12,
+      backgroundColor: colors.background,
+    },
+    presionado: { opacity: 0.7 },
+    paraderoNombre: { fontSize: 15, fontWeight: '600', color: colors.text },
+    codigo: { fontSize: 12, color: colors.textMuted },
+    textoActivo: { color: colors.surface },
+    acciones: { gap: 8, marginTop: 12 },
+  });

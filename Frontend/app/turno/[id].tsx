@@ -8,11 +8,13 @@ import { InsigniaEstadoTurno } from '../../src/components/EstadoTurno';
 import { Boton } from '../../src/components/Formulario';
 import { TarjetaIncidencia } from '../../src/components/TarjetaIncidencia';
 import { useApi } from '../../src/hooks/useApi';
-import { colors } from '../../src/theme/colors';
+import type { Colores } from '../../src/theme/colors';
+import { useEstilos } from '../../src/theme/useTema';
 import { fechaHora, rangoHoras } from '../../src/utils/fechas';
 
 // ADM-03: detalle de un turno con sus viajes en orden.
 export default function TurnoScreen() {
+  const styles = useEstilos(crearEstilos);
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const { datos: turno, cargando, error, recargar } = useApi(() => obtenerTurno(Number(id)), [id]);
@@ -84,41 +86,42 @@ export default function TurnoScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  contenido: { padding: 16, gap: 12 },
-  tarjeta: {
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderWidth: 1,
-    borderRadius: 12,
-    padding: 14,
-    gap: 4,
-  },
-  fila: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  titulo: { fontSize: 18, fontWeight: '700', color: colors.text },
-  dato: { color: colors.textMuted, fontSize: 14 },
-  subtitulo: { fontSize: 17, fontWeight: '700', color: colors.text, marginTop: 4 },
-  viaje: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderWidth: 1,
-    borderRadius: 12,
-    padding: 12,
-  },
-  orden: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: colors.secondary,
-    color: colors.onSecondary,
-    textAlign: 'center',
-    lineHeight: 28,
-    fontWeight: '700',
-    overflow: 'hidden',
-  },
-  viajeTexto: { flex: 1 },
-  viajeTitulo: { fontSize: 15, fontWeight: '600', color: colors.text },
-});
+const crearEstilos = (colors: Colores) =>
+  StyleSheet.create({
+    contenido: { padding: 16, gap: 12 },
+    tarjeta: {
+      backgroundColor: colors.surface,
+      borderColor: colors.border,
+      borderWidth: 1,
+      borderRadius: 12,
+      padding: 14,
+      gap: 4,
+    },
+    fila: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+    titulo: { fontSize: 18, fontWeight: '700', color: colors.text },
+    dato: { color: colors.textMuted, fontSize: 14 },
+    subtitulo: { fontSize: 17, fontWeight: '700', color: colors.text, marginTop: 4 },
+    viaje: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+      backgroundColor: colors.surface,
+      borderColor: colors.border,
+      borderWidth: 1,
+      borderRadius: 12,
+      padding: 12,
+    },
+    orden: {
+      width: 28,
+      height: 28,
+      borderRadius: 14,
+      backgroundColor: colors.secondary,
+      color: colors.onSecondary,
+      textAlign: 'center',
+      lineHeight: 28,
+      fontWeight: '700',
+      overflow: 'hidden',
+    },
+    viajeTexto: { flex: 1 },
+    viajeTitulo: { fontSize: 15, fontWeight: '600', color: colors.text },
+  });

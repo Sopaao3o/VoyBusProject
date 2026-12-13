@@ -9,7 +9,8 @@ import type { Configuracion2fa } from '../src/api/tipos';
 import { CajaError, ErrorMensaje } from '../src/components/Estados';
 import { Boton, Campo, CampoPassword } from '../src/components/Formulario';
 import { useUsuario } from '../src/session/UsuarioContext';
-import { colors } from '../src/theme/colors';
+import type { Colores } from '../src/theme/colors';
+import { useEstilos } from '../src/theme/useTema';
 
 /** "ABCDEFGH" → "ABCD EFGH": más fácil de copiar a mano. */
 const enGrupos = (secreto: string) => secreto.replace(/(.{4})/g, '$1 ').trim();
@@ -17,6 +18,7 @@ const enGrupos = (secreto: string) => secreto.replace(/(.{4})/g, '$1 ').trim();
 // ACC-01: activar o desactivar la verificación en dos pasos con una aplicación autenticadora
 // (Google Authenticator, Authy, Microsoft Authenticator...).
 export default function DosFactoresScreen() {
+  const styles = useEstilos(crearEstilos);
   const router = useRouter();
   const { usuario, actualizarUsuario } = useUsuario();
   const [configuracion, setConfiguracion] = useState<Configuracion2fa | null>(null);
@@ -184,25 +186,26 @@ export default function DosFactoresScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  contenido: { padding: 16, gap: 14, paddingBottom: 40 },
-  titulo: { fontSize: 18, fontWeight: '700', color: colors.text },
-  ayuda: { fontSize: 14, color: colors.textMuted },
-  qr: {
-    alignSelf: 'center',
-    backgroundColor: '#FFFFFF',
-    padding: 16,
-    borderRadius: 12,
-    borderColor: colors.border,
-    borderWidth: 1,
-  },
-  clave: {
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderWidth: 1,
-    borderRadius: 12,
-    padding: 14,
-    gap: 6,
-  },
-  claveTexto: { fontSize: 18, fontWeight: '700', color: colors.text, letterSpacing: 1 },
-});
+const crearEstilos = (colors: Colores) =>
+  StyleSheet.create({
+    contenido: { padding: 16, gap: 14, paddingBottom: 40 },
+    titulo: { fontSize: 18, fontWeight: '700', color: colors.text },
+    ayuda: { fontSize: 14, color: colors.textMuted },
+    qr: {
+      alignSelf: 'center',
+      backgroundColor: '#FFFFFF',
+      padding: 16,
+      borderRadius: 12,
+      borderColor: colors.border,
+      borderWidth: 1,
+    },
+    clave: {
+      backgroundColor: colors.surface,
+      borderColor: colors.border,
+      borderWidth: 1,
+      borderRadius: 12,
+      padding: 14,
+      gap: 6,
+    },
+    claveTexto: { fontSize: 18, fontWeight: '700', color: colors.text, letterSpacing: 1 },
+  });

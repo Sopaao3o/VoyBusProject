@@ -57,3 +57,8 @@ export const ETIQUETA_ESTADO_LINEA: Record<EstadoLinea, string> = {
 export function normalizarBusqueda(texto: string) {
   return texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 }
+
+/** "1 paradero", "3 paraderos": la cantidad con el sustantivo en singular o plural. */
+export function plural(n: number, singular: string, varios: string) {
+  return `${n} ${n === 1 ? singular : varios}`;
+}

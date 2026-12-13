@@ -22,11 +22,14 @@ import { CajaError } from '../src/components/Estados';
 import { InsigniaLinea } from '../src/components/Etiquetas';
 import { Boton } from '../src/components/Formulario';
 import { useApi } from '../src/hooks/useApi';
-import { colors } from '../src/theme/colors';
+import type { Colores } from '../src/theme/colors';
+import { useColores, useEstilos } from '../src/theme/useTema';
 
 // VIA-01: el pasajero (registrado o invitado) escanea el QR de la micro o escribe su código,
 // ve la micro, la línea y el sentido, y confirma. Después elige dónde bajarse (VIA-02).
 export default function SubirScreen() {
+  const colors = useColores();
+  const styles = useEstilos(crearEstilos);
   const router = useRouter();
   const [permiso, pedirPermiso] = useCameraPermissions();
   const [codigo, setCodigo] = useState('');
@@ -236,83 +239,84 @@ export default function SubirScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  pantalla: { flex: 1, backgroundColor: colors.background },
-  contenido: { padding: 16, gap: 12, paddingBottom: 40 },
-  camara: {
-    height: 280,
-    borderRadius: 18,
-    overflow: 'hidden',
-    backgroundColor: '#1C232D',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  marco: {
-    width: 190,
-    height: 190,
-    borderRadius: 18,
-    borderWidth: 4,
-    borderColor: colors.surface,
-  },
-  camaraPausa: { alignItems: 'center', gap: 10, padding: 20 },
-  camaraTexto: { color: colors.surface, fontSize: 15, textAlign: 'center' },
-  permiso: {
-    marginTop: 4,
-    paddingHorizontal: 18,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: colors.surface,
-    justifyContent: 'center',
-  },
-  permisoTexto: { color: colors.text, fontWeight: '700', fontSize: 15 },
-  ayuda: { color: colors.textMuted, fontSize: 13, textAlign: 'center' },
-  etiqueta: { fontSize: 15, fontWeight: '700', color: colors.text, marginTop: 4 },
-  filaCodigo: { flexDirection: 'row', gap: 10 },
-  input: {
-    flex: 1,
-    height: 52,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-    paddingHorizontal: 16,
-    fontSize: 18,
-    fontWeight: '600',
-    letterSpacing: 1,
-    color: colors.text,
-  },
-  buscar: {
-    width: 52,
-    height: 52,
-    borderRadius: 14,
-    backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  deshabilitado: { opacity: 0.6 },
-  desarrollo: { backgroundColor: colors.warningBg, borderRadius: 12, padding: 12, gap: 8 },
-  desarrolloTitulo: { fontSize: 13, fontWeight: '700', color: colors.warning },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: {
-    paddingHorizontal: 12,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.warning,
-    justifyContent: 'center',
-  },
-  chipTexto: { color: colors.warning, fontWeight: '700', fontSize: 13 },
-  confirmacion: {
-    backgroundColor: colors.surface,
-    borderRadius: 16,
-    padding: 16,
-    gap: 12,
-    borderWidth: 2,
-    borderColor: colors.primary,
-  },
-  filaMicro: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  textos: { flex: 1, gap: 2 },
-  titulo: { fontSize: 18, fontWeight: '700', color: colors.text },
-  dato: { fontSize: 14, color: colors.textMuted },
-});
+const crearEstilos = (colors: Colores) =>
+  StyleSheet.create({
+    pantalla: { flex: 1, backgroundColor: colors.background },
+    contenido: { padding: 16, gap: 12, paddingBottom: 40 },
+    camara: {
+      height: 280,
+      borderRadius: 18,
+      overflow: 'hidden',
+      backgroundColor: '#1C232D',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    marco: {
+      width: 190,
+      height: 190,
+      borderRadius: 18,
+      borderWidth: 4,
+      borderColor: colors.surface,
+    },
+    camaraPausa: { alignItems: 'center', gap: 10, padding: 20 },
+    camaraTexto: { color: colors.surface, fontSize: 15, textAlign: 'center' },
+    permiso: {
+      marginTop: 4,
+      paddingHorizontal: 18,
+      height: 44,
+      borderRadius: 22,
+      backgroundColor: colors.surface,
+      justifyContent: 'center',
+    },
+    permisoTexto: { color: colors.text, fontWeight: '700', fontSize: 15 },
+    ayuda: { color: colors.textMuted, fontSize: 13, textAlign: 'center' },
+    etiqueta: { fontSize: 15, fontWeight: '700', color: colors.text, marginTop: 4 },
+    filaCodigo: { flexDirection: 'row', gap: 10 },
+    input: {
+      flex: 1,
+      height: 52,
+      borderRadius: 14,
+      borderWidth: 1,
+      borderColor: colors.border,
+      backgroundColor: colors.surface,
+      paddingHorizontal: 16,
+      fontSize: 18,
+      fontWeight: '600',
+      letterSpacing: 1,
+      color: colors.text,
+    },
+    buscar: {
+      width: 52,
+      height: 52,
+      borderRadius: 14,
+      backgroundColor: colors.primary,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    deshabilitado: { opacity: 0.6 },
+    desarrollo: { backgroundColor: colors.warningBg, borderRadius: 12, padding: 12, gap: 8 },
+    desarrolloTitulo: { fontSize: 13, fontWeight: '700', color: colors.warning },
+    chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+    chip: {
+      paddingHorizontal: 12,
+      height: 36,
+      borderRadius: 18,
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.warning,
+      justifyContent: 'center',
+    },
+    chipTexto: { color: colors.warning, fontWeight: '700', fontSize: 13 },
+    confirmacion: {
+      backgroundColor: colors.surface,
+      borderRadius: 16,
+      padding: 16,
+      gap: 12,
+      borderWidth: 2,
+      borderColor: colors.primary,
+    },
+    filaMicro: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+    textos: { flex: 1, gap: 2 },
+    titulo: { fontSize: 18, fontWeight: '700', color: colors.text },
+    dato: { fontSize: 14, color: colors.textMuted },
+  });

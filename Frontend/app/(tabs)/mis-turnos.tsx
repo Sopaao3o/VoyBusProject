@@ -7,11 +7,13 @@ import { Cargando, ErrorMensaje, Vacio } from '../../src/components/Estados';
 import { InsigniaEstadoTurno } from '../../src/components/EstadoTurno';
 import { useApi } from '../../src/hooks/useApi';
 import { useUsuario } from '../../src/session/UsuarioContext';
-import { colors } from '../../src/theme/colors';
+import type { Colores } from '../../src/theme/colors';
+import { useEstilos } from '../../src/theme/useTema';
 import { fechaHora, rangoHoras } from '../../src/utils/fechas';
 
 // VEH-03: turnos asignados al conductor.
 export default function MisTurnosScreen() {
+  const styles = useEstilos(crearEstilos);
   const router = useRouter();
   const { usuario } = useUsuario();
   const { datos, cargando, error, recargar } = useApi(misTurnos, [usuario?.id ?? null]);
@@ -59,17 +61,18 @@ export default function MisTurnosScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  lista: { padding: 16, gap: 10 },
-  tarjeta: {
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderWidth: 1,
-    borderRadius: 12,
-    padding: 14,
-    gap: 4,
-  },
-  fila: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  titulo: { fontSize: 16, fontWeight: '700', color: colors.text },
-  detalle: { color: colors.textMuted, fontSize: 14 },
-});
+const crearEstilos = (colors: Colores) =>
+  StyleSheet.create({
+    lista: { padding: 16, gap: 10 },
+    tarjeta: {
+      backgroundColor: colors.surface,
+      borderColor: colors.border,
+      borderWidth: 1,
+      borderRadius: 12,
+      padding: 14,
+      gap: 4,
+    },
+    fila: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+    titulo: { fontSize: 16, fontWeight: '700', color: colors.text },
+    detalle: { color: colors.textMuted, fontSize: 14 },
+  });

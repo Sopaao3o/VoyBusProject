@@ -27,7 +27,8 @@ import {
 import { useApi } from '../../../src/hooks/useApi';
 import { useAlertasParada } from '../../../src/session/AlertasParada';
 import { useGpsConductor, type ViajeGps } from '../../../src/session/GpsConductor';
-import { colors } from '../../../src/theme/colors';
+import type { Colores } from '../../../src/theme/colors';
+import { useEstilos } from '../../../src/theme/useTema';
 import { fechaHora, horaLocal, rangoHoras } from '../../../src/utils/fechas';
 import {
   ETIQUETA_ESTADO_VIAJE,
@@ -51,6 +52,7 @@ function Puntualidades({
   inicio: Puntualidad | null;
   termino: Puntualidad | null;
 }) {
+  const styles = useEstilos(crearEstilos);
   const lineas = [
     inicio && `Inicio: ${textoPuntualidad(inicio)}`,
     termino && `Término: ${textoPuntualidad(termino)}`,
@@ -77,6 +79,7 @@ const datosGps = (v: ViajeConductor): ViajeGps => ({
 // VEH-03: un turno del conductor: iniciar/finalizar, viajes, estado del vehículo e incidencias.
 // VEH-01: al iniciar un viaje se comparte la ubicación del teléfono hasta finalizarlo.
 export default function TurnoConductorScreen() {
+  const styles = useEstilos(crearEstilos);
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const turnoId = Number(id);
@@ -410,43 +413,44 @@ export default function TurnoConductorScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  contenido: { padding: 16, gap: 12, paddingBottom: 40 },
-  tarjeta: {
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderWidth: 1,
-    borderRadius: 12,
-    padding: 14,
-    gap: 4,
-  },
-  fila: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  titulo: { fontSize: 18, fontWeight: '700', color: colors.text },
-  dato: { color: colors.textMuted, fontSize: 14 },
-  desviacion: { color: colors.accent, fontWeight: '600' },
-  acciones: { gap: 10 },
-  subtitulo: { fontSize: 17, fontWeight: '700', color: colors.text, marginTop: 4 },
-  viaje: {
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderWidth: 1,
-    borderRadius: 12,
-    padding: 12,
-    gap: 6,
-  },
-  viajeTitulo: { flex: 1, fontSize: 15, fontWeight: '700', color: colors.text },
-  estadoViaje: { fontSize: 12, fontWeight: '700', color: colors.primary },
-  paradas: { backgroundColor: colors.background, borderRadius: 12, padding: 12, gap: 4 },
-  paradasTitulo: { fontSize: 14, fontWeight: '700', color: colors.text },
-  parada: { fontSize: 15, fontWeight: '600', color: colors.accent },
-  simulador: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    backgroundColor: colors.warningBg,
-    borderRadius: 12,
-    padding: 12,
-  },
-  simuladorTextos: { flex: 1, gap: 2 },
-  simuladorTitulo: { fontSize: 14, fontWeight: '700', color: colors.warning },
-});
+const crearEstilos = (colors: Colores) =>
+  StyleSheet.create({
+    contenido: { padding: 16, gap: 12, paddingBottom: 40 },
+    tarjeta: {
+      backgroundColor: colors.surface,
+      borderColor: colors.border,
+      borderWidth: 1,
+      borderRadius: 12,
+      padding: 14,
+      gap: 4,
+    },
+    fila: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+    titulo: { fontSize: 18, fontWeight: '700', color: colors.text },
+    dato: { color: colors.textMuted, fontSize: 14 },
+    desviacion: { color: colors.accent, fontWeight: '600' },
+    acciones: { gap: 10 },
+    subtitulo: { fontSize: 17, fontWeight: '700', color: colors.text, marginTop: 4 },
+    viaje: {
+      backgroundColor: colors.surface,
+      borderColor: colors.border,
+      borderWidth: 1,
+      borderRadius: 12,
+      padding: 12,
+      gap: 6,
+    },
+    viajeTitulo: { flex: 1, fontSize: 15, fontWeight: '700', color: colors.text },
+    estadoViaje: { fontSize: 12, fontWeight: '700', color: colors.primary },
+    paradas: { backgroundColor: colors.background, borderRadius: 12, padding: 12, gap: 4 },
+    paradasTitulo: { fontSize: 14, fontWeight: '700', color: colors.text },
+    parada: { fontSize: 15, fontWeight: '600', color: colors.accent },
+    simulador: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+      backgroundColor: colors.warningBg,
+      borderRadius: 12,
+      padding: 12,
+    },
+    simuladorTextos: { flex: 1, gap: 2 },
+    simuladorTitulo: { fontSize: 14, fontWeight: '700', color: colors.warning },
+  });

@@ -9,11 +9,13 @@ import { BotonGoogle } from '../src/components/BotonGoogle';
 import { CajaError } from '../src/components/Estados';
 import { Boton, Campo, CampoPassword, Selector } from '../src/components/Formulario';
 import { useUsuario } from '../src/session/UsuarioContext';
-import { colors } from '../src/theme/colors';
+import type { Colores } from '../src/theme/colors';
+import { useEstilos } from '../src/theme/useTema';
 
 // ACC-02: inicio de sesión con correo o teléfono. Si la cuenta tiene verificación en dos pasos,
 // pide además el código de la aplicación autenticadora.
 export default function LoginScreen() {
+  const styles = useEstilos(crearEstilos);
   const router = useRouter();
   const sesion = useUsuario();
 
@@ -222,12 +224,13 @@ export default function LoginScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  contenido: { padding: 16, gap: 14, paddingBottom: 40 },
-  titulo: { fontSize: 20, fontWeight: '700', color: colors.text },
-  ayuda: { fontSize: 14, color: colors.textMuted },
-  separador: { height: 1, backgroundColor: colors.border, marginVertical: 6 },
-  separadorTexto: { textAlign: 'center', color: colors.textMuted },
-  enlace: { color: colors.primary, fontWeight: '600' },
-  legal: { fontSize: 12, color: colors.textMuted, textAlign: 'center' },
-});
+const crearEstilos = (colors: Colores) =>
+  StyleSheet.create({
+    contenido: { padding: 16, gap: 14, paddingBottom: 40 },
+    titulo: { fontSize: 20, fontWeight: '700', color: colors.text },
+    ayuda: { fontSize: 14, color: colors.textMuted },
+    separador: { height: 1, backgroundColor: colors.border, marginVertical: 6 },
+    separadorTexto: { textAlign: 'center', color: colors.textMuted },
+    enlace: { color: colors.primary, fontWeight: '600' },
+    legal: { fontSize: 12, color: colors.textMuted, textAlign: 'center' },
+  });

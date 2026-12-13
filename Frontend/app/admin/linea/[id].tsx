@@ -9,7 +9,8 @@ import type { EstadoLinea, LineaAdminDetalle, Sentido } from '../../../src/api/t
 import { CajaError, Cargando, ErrorMensaje } from '../../../src/components/Estados';
 import { InsigniaLinea } from '../../../src/components/Etiquetas';
 import { Boton, Campo, Selector } from '../../../src/components/Formulario';
-import { colors } from '../../../src/theme/colors';
+import type { Colores } from '../../../src/theme/colors';
+import { useColores, useEstilos } from '../../../src/theme/useTema';
 import { ETIQUETA_ESTADO_LINEA } from '../../../src/utils/textos';
 
 // Colores sugeridos: se ven bien en el mapa y con texto blanco o oscuro encima.
@@ -34,6 +35,8 @@ const DESCRIPCION_ESTADO: Record<EstadoLinea, string> = {
 // ADM-01: crear o editar una línea (código, nombre, color y estado del servicio) y entrar a
 // sus recorridos de ida y vuelta. `id = "nueva"` crea una línea.
 export default function LineaAdminScreen() {
+  const colors = useColores();
+  const styles = useEstilos(crearEstilos);
   const { id } = useLocalSearchParams<{ id: string }>();
   const esNueva = id === 'nueva';
   const router = useRouter();
@@ -225,43 +228,44 @@ export default function LineaAdminScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  contenido: { padding: 16, gap: 14, paddingBottom: 40 },
-  vistaPrevia: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    backgroundColor: colors.surface,
-    borderRadius: 12,
-    padding: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  vistaPreviaTexto: { flex: 1, fontSize: 16, fontWeight: '600', color: colors.text },
-  campo: { gap: 8 },
-  etiqueta: { fontSize: 14, fontWeight: '600', color: colors.text },
-  paleta: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  muestra: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  muestraElegida: { borderWidth: 3, borderColor: colors.text },
-  subtitulo: { fontSize: 17, fontWeight: '700', color: colors.text, marginTop: 8 },
-  ayuda: { fontSize: 13, color: colors.textMuted },
-  recorrido: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    backgroundColor: colors.surface,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: 12,
-  },
-  presionado: { opacity: 0.6 },
-  textos: { flex: 1, gap: 2 },
-  recorridoTitulo: { fontSize: 16, fontWeight: '700', color: colors.text },
-});
+const crearEstilos = (colors: Colores) =>
+  StyleSheet.create({
+    contenido: { padding: 16, gap: 14, paddingBottom: 40 },
+    vistaPrevia: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+      backgroundColor: colors.surface,
+      borderRadius: 12,
+      padding: 12,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    vistaPreviaTexto: { flex: 1, fontSize: 16, fontWeight: '600', color: colors.text },
+    campo: { gap: 8 },
+    etiqueta: { fontSize: 14, fontWeight: '600', color: colors.text },
+    paleta: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+    muestra: {
+      width: 40,
+      height: 40,
+      borderRadius: 20,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    muestraElegida: { borderWidth: 3, borderColor: colors.text },
+    subtitulo: { fontSize: 17, fontWeight: '700', color: colors.text, marginTop: 8 },
+    ayuda: { fontSize: 13, color: colors.textMuted },
+    recorrido: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+      backgroundColor: colors.surface,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: colors.border,
+      padding: 12,
+    },
+    presionado: { opacity: 0.6 },
+    textos: { flex: 1, gap: 2 },
+    recorridoTitulo: { fontSize: 16, fontWeight: '700', color: colors.text },
+  });

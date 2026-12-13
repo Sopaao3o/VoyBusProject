@@ -19,7 +19,8 @@ import { PanelInferior } from '../../src/components/mapa/PanelInferior';
 import { useApi } from '../../src/hooks/useApi';
 import { useEnVivo } from '../../src/hooks/useEnVivo';
 import { usePantallaMapa } from '../../src/hooks/usePantallaMapa';
-import { colors } from '../../src/theme/colors';
+import type { Colores } from '../../src/theme/colors';
+import { useColores, useEstilos } from '../../src/theme/useTema';
 import { caminoDelRecorrido, coordenadasMapa } from '../../src/utils/recorrido';
 
 const ALTURAS = [0.42, 0.88];
@@ -29,6 +30,8 @@ const ALTURAS = [0.42, 0.88];
 // RED-03: también muestra, en vivo, solo las micros de esta línea que tienen un viaje en curso.
 // `?recorrido=` permite llegar con un sentido ya elegido, y `?viaje=` con una micro marcada.
 export default function LineaScreen() {
+  const colors = useColores();
+  const styles = useEstilos(crearEstilos);
   usePantallaMapa();
   const { id, recorrido, viaje } = useLocalSearchParams<{
     id: string;
@@ -258,60 +261,61 @@ export default function LineaScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  pantalla: { flex: 1, backgroundColor: colors.background },
-  arriba: { position: 'absolute', left: 16 },
-  encabezado: { paddingHorizontal: 16, gap: 12, paddingBottom: 8 },
-  fila: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  textos: { flex: 1, gap: 2 },
-  nombre: { fontSize: 18, fontWeight: '700', color: colors.text },
-  dato: { color: colors.textMuted, fontSize: 14 },
-  margen: { padding: 16 },
-  selector: {
-    flexDirection: 'row',
-    backgroundColor: '#F1F4F8',
-    borderRadius: 12,
-    padding: 4,
-    gap: 4,
-  },
-  opcion: { flex: 1, paddingVertical: 9, borderRadius: 9, alignItems: 'center' },
-  opcionActiva: { backgroundColor: colors.surface, elevation: 2 },
-  opcionTexto: { fontSize: 15, fontWeight: '600', color: colors.textMuted },
-  opcionTextoActivo: { color: colors.text },
-  contenido: { paddingHorizontal: 16, paddingBottom: 16 },
-  horario: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8 },
-  subtitulo: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: colors.textMuted,
-    letterSpacing: 0.5,
-    marginTop: 12,
-    marginBottom: 4,
-  },
-  micro: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    padding: 10,
-    borderRadius: 12,
-    backgroundColor: colors.background,
-    marginBottom: 6,
-  },
-  microElegida: { borderWidth: 2, borderColor: colors.text },
-  paradero: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56 },
-  presionado: { opacity: 0.6 },
-  tramo: { width: 28, alignItems: 'center', alignSelf: 'stretch' },
-  linea: { width: 4, flex: 1 },
-  orden: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    borderWidth: 3,
-    backgroundColor: colors.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  ordenTexto: { fontSize: 12, fontWeight: '800' },
-  paraderoNombre: { color: colors.text, fontSize: 15, fontWeight: '500' },
-  codigo: { color: colors.textMuted, fontSize: 12 },
-});
+const crearEstilos = (colors: Colores) =>
+  StyleSheet.create({
+    pantalla: { flex: 1, backgroundColor: colors.background },
+    arriba: { position: 'absolute', left: 16 },
+    encabezado: { paddingHorizontal: 16, gap: 12, paddingBottom: 8 },
+    fila: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+    textos: { flex: 1, gap: 2 },
+    nombre: { fontSize: 18, fontWeight: '700', color: colors.text },
+    dato: { color: colors.textMuted, fontSize: 14 },
+    margen: { padding: 16 },
+    selector: {
+      flexDirection: 'row',
+      backgroundColor: colors.background,
+      borderRadius: 12,
+      padding: 4,
+      gap: 4,
+    },
+    opcion: { flex: 1, paddingVertical: 9, borderRadius: 9, alignItems: 'center' },
+    opcionActiva: { backgroundColor: colors.surface, elevation: 2 },
+    opcionTexto: { fontSize: 15, fontWeight: '600', color: colors.textMuted },
+    opcionTextoActivo: { color: colors.text },
+    contenido: { paddingHorizontal: 16, paddingBottom: 16 },
+    horario: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8 },
+    subtitulo: {
+      fontSize: 12,
+      fontWeight: '700',
+      color: colors.textMuted,
+      letterSpacing: 0.5,
+      marginTop: 12,
+      marginBottom: 4,
+    },
+    micro: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+      padding: 10,
+      borderRadius: 12,
+      backgroundColor: colors.background,
+      marginBottom: 6,
+    },
+    microElegida: { borderWidth: 2, borderColor: colors.text },
+    paradero: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56 },
+    presionado: { opacity: 0.6 },
+    tramo: { width: 28, alignItems: 'center', alignSelf: 'stretch' },
+    linea: { width: 4, flex: 1 },
+    orden: {
+      width: 28,
+      height: 28,
+      borderRadius: 14,
+      borderWidth: 3,
+      backgroundColor: colors.surface,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    ordenTexto: { fontSize: 12, fontWeight: '800' },
+    paraderoNombre: { color: colors.text, fontSize: 15, fontWeight: '500' },
+    codigo: { color: colors.textMuted, fontSize: 12 },
+  });

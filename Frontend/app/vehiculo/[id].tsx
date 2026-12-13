@@ -17,7 +17,8 @@ import { CajaError, Cargando, ErrorMensaje } from '../../src/components/Estados'
 import { Boton, Campo, Selector } from '../../src/components/Formulario';
 import { TarjetaIncidencia } from '../../src/components/TarjetaIncidencia';
 import { useApi } from '../../src/hooks/useApi';
-import { colors } from '../../src/theme/colors';
+import type { Colores } from '../../src/theme/colors';
+import { useEstilos } from '../../src/theme/useTema';
 import { fechaHora } from '../../src/utils/fechas';
 import { ETIQUETA_ESTADO_VEHICULO, etiquetaEstadoVehiculo } from '../../src/utils/textos';
 
@@ -38,6 +39,7 @@ const OPCIONES_ESTADO = ESTADOS.map((estado) => ({
 // VEH-03 y VIA-01: el detalle conserva el historial de estados (fecha, responsable y motivo), las
 // incidencias informadas por los conductores y el código QR que se pega dentro de la micro.
 export default function VehiculoScreen() {
+  const styles = useEstilos(crearEstilos);
   const { id } = useLocalSearchParams<{ id: string }>();
   const esNuevo = id === 'nuevo';
   const router = useRouter();
@@ -421,38 +423,39 @@ export default function VehiculoScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  contenido: { padding: 16, gap: 12, paddingBottom: 40 },
-  qr: { alignItems: 'center', gap: 8, paddingVertical: 18 },
-  codigo: { fontSize: 22, fontWeight: '800', letterSpacing: 2, color: colors.text },
-  centrado: { textAlign: 'center' },
-  tarjeta: {
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderWidth: 1,
-    borderRadius: 12,
-    padding: 14,
-    gap: 4,
-  },
-  titulo: { fontSize: 18, fontWeight: '700', color: colors.text },
-  subtitulo: { fontSize: 17, fontWeight: '700', color: colors.text, marginTop: 4 },
-  cambio: { fontSize: 15, fontWeight: '600', color: colors.text },
-  motivo: { fontSize: 14, color: colors.text },
-  estado: { fontSize: 13, fontWeight: '700', color: colors.primary },
-  estadoAlerta: { color: colors.accent },
-  dato: { fontSize: 14, color: colors.textMuted },
-  ayuda: { fontSize: 13, color: colors.textMuted },
-  multilinea: { minHeight: 100, textAlignVertical: 'top' },
-  interruptor: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    backgroundColor: colors.surface,
-    borderRadius: 12,
-    padding: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  flex: { flex: 1, gap: 2 },
-  etiqueta: { fontSize: 14, fontWeight: '600', color: colors.text },
-});
+const crearEstilos = (colors: Colores) =>
+  StyleSheet.create({
+    contenido: { padding: 16, gap: 12, paddingBottom: 40 },
+    qr: { alignItems: 'center', gap: 8, paddingVertical: 18 },
+    codigo: { fontSize: 22, fontWeight: '800', letterSpacing: 2, color: colors.text },
+    centrado: { textAlign: 'center' },
+    tarjeta: {
+      backgroundColor: colors.surface,
+      borderColor: colors.border,
+      borderWidth: 1,
+      borderRadius: 12,
+      padding: 14,
+      gap: 4,
+    },
+    titulo: { fontSize: 18, fontWeight: '700', color: colors.text },
+    subtitulo: { fontSize: 17, fontWeight: '700', color: colors.text, marginTop: 4 },
+    cambio: { fontSize: 15, fontWeight: '600', color: colors.text },
+    motivo: { fontSize: 14, color: colors.text },
+    estado: { fontSize: 13, fontWeight: '700', color: colors.primary },
+    estadoAlerta: { color: colors.accent },
+    dato: { fontSize: 14, color: colors.textMuted },
+    ayuda: { fontSize: 13, color: colors.textMuted },
+    multilinea: { minHeight: 100, textAlignVertical: 'top' },
+    interruptor: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+      backgroundColor: colors.surface,
+      borderRadius: 12,
+      padding: 12,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    flex: { flex: 1, gap: 2 },
+    etiqueta: { fontSize: 14, fontWeight: '600', color: colors.text },
+  });

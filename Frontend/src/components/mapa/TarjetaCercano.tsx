@@ -2,7 +2,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { MicroProxima, ParaderoCercano } from '../../api/tipos';
-import { colors } from '../../theme/colors';
+import type { Colores } from '../../theme/colors';
+import { useColores, useEstilos } from '../../theme/useTema';
 import { textoDistancia, textoParaderosAntes } from '../../utils/textos';
 import { InsigniaLinea } from '../Etiquetas';
 
@@ -30,6 +31,8 @@ export function TarjetaCercano({
   onAbrirParadero,
   onAbrirMicro,
 }: Props) {
+  const colors = useColores();
+  const styles = useEstilos(crearEstilos);
   if (permitida === false) {
     return (
       <Pressable
@@ -112,30 +115,31 @@ export function TarjetaCercano({
   );
 }
 
-const styles = StyleSheet.create({
-  tarjeta: { backgroundColor: colors.background, borderRadius: 16, padding: 12, gap: 10 },
-  fila: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  flex: { flex: 1, gap: 2 },
-  presionada: { opacity: 0.6 },
-  icono: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  etiqueta: { fontSize: 11, fontWeight: '700', color: colors.textMuted, letterSpacing: 0.5 },
-  titulo: { fontSize: 17, fontWeight: '700', color: colors.text },
-  texto: { fontSize: 14, color: colors.textMuted },
-  atrasada: { color: colors.warning, fontWeight: '600' },
-  micro: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    backgroundColor: colors.surface,
-    borderRadius: 12,
-    padding: 10,
-  },
-  microTitulo: { fontSize: 15, fontWeight: '600', color: colors.text },
-});
+const crearEstilos = (colors: Colores) =>
+  StyleSheet.create({
+    tarjeta: { backgroundColor: colors.background, borderRadius: 16, padding: 12, gap: 10 },
+    fila: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+    flex: { flex: 1, gap: 2 },
+    presionada: { opacity: 0.6 },
+    icono: {
+      width: 36,
+      height: 36,
+      borderRadius: 18,
+      backgroundColor: colors.primary,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    etiqueta: { fontSize: 11, fontWeight: '700', color: colors.textMuted, letterSpacing: 0.5 },
+    titulo: { fontSize: 17, fontWeight: '700', color: colors.text },
+    texto: { fontSize: 14, color: colors.textMuted },
+    atrasada: { color: colors.warning, fontWeight: '600' },
+    micro: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+      backgroundColor: colors.surface,
+      borderRadius: 12,
+      padding: 10,
+    },
+    microTitulo: { fontSize: 15, fontWeight: '600', color: colors.text },
+  });

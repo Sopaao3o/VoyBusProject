@@ -1,4 +1,4 @@
-import * as SecureStore from 'expo-secure-store';
+import * as almacen from './almacen';
 import {
   createContext,
   useCallback,
@@ -37,8 +37,8 @@ const CLAVE_USUARIO = 'voybus_usuario';
 
 async function guardar(clave: string, valor: string | null) {
   try {
-    if (valor === null) await SecureStore.deleteItemAsync(clave);
-    else await SecureStore.setItemAsync(clave, valor);
+    if (valor === null) await almacen.borrar(clave);
+    else await almacen.escribir(clave, valor);
   } catch {
     // Sin almacén seguro (por ejemplo en la versión web) la sesión dura hasta cerrar la app.
   }
@@ -47,8 +47,8 @@ async function guardar(clave: string, valor: string | null) {
 async function leerSesionGuardada(): Promise<{ usuario: UsuarioSesion; token: string } | null> {
   try {
     const [token, usuario] = await Promise.all([
-      SecureStore.getItemAsync(CLAVE_TOKEN),
-      SecureStore.getItemAsync(CLAVE_USUARIO),
+      almacen.leer(CLAVE_TOKEN),
+      almacen.leer(CLAVE_USUARIO),
     ]);
     if (!token || !usuario) return null;
     return { token, usuario: JSON.parse(usuario) as UsuarioSesion };

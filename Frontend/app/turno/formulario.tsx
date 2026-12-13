@@ -14,7 +14,8 @@ import { Cargando, ErrorMensaje } from '../../src/components/Estados';
 import { Boton, Campo, Selector } from '../../src/components/Formulario';
 import { useApi } from '../../src/hooks/useApi';
 import { useRecorridos } from '../../src/hooks/useRecorridos';
-import { colors } from '../../src/theme/colors';
+import type { Colores } from '../../src/theme/colors';
+import { useEstilos } from '../../src/theme/useTema';
 import {
   aIso,
   fechaLocal,
@@ -33,6 +34,7 @@ interface ViajeForm {
 
 // ADM-03: crear un turno (o modificar uno programado si llega ?id=).
 export default function FormularioTurnoScreen() {
+  const styles = useEstilos(crearEstilos);
   const { id } = useLocalSearchParams<{ id?: string }>();
   const editandoId = id ? Number(id) : null;
   const router = useRouter();
@@ -293,18 +295,19 @@ export default function FormularioTurnoScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  contenido: { padding: 16, gap: 14, paddingBottom: 40 },
-  fila: { flexDirection: 'row', gap: 12 },
-  mitad: { flex: 1 },
-  subtitulo: { fontSize: 17, fontWeight: '700', color: colors.text, marginTop: 4 },
-  viaje: {
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderWidth: 1,
-    borderRadius: 12,
-    padding: 12,
-    gap: 12,
-  },
-  viajeTitulo: { fontSize: 15, fontWeight: '700', color: colors.primary },
-});
+const crearEstilos = (colors: Colores) =>
+  StyleSheet.create({
+    contenido: { padding: 16, gap: 14, paddingBottom: 40 },
+    fila: { flexDirection: 'row', gap: 12 },
+    mitad: { flex: 1 },
+    subtitulo: { fontSize: 17, fontWeight: '700', color: colors.text, marginTop: 4 },
+    viaje: {
+      backgroundColor: colors.surface,
+      borderColor: colors.border,
+      borderWidth: 1,
+      borderRadius: 12,
+      padding: 12,
+      gap: 12,
+    },
+    viajeTitulo: { fontSize: 15, fontWeight: '700', color: colors.primary },
+  });

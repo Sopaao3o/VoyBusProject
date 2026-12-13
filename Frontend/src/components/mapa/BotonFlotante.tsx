@@ -2,7 +2,8 @@ import { Ionicons } from '@expo/vector-icons';
 import type { ComponentProps } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors } from '../../theme/colors';
+import type { Colores } from '../../theme/colors';
+import { useColores, useEstilos } from '../../theme/useTema';
 
 type Icono = ComponentProps<typeof Ionicons>['name'];
 
@@ -22,6 +23,8 @@ export function BotonFlotante({
   insignia?: number;
   onPress: () => void;
 }) {
+  const colors = useColores();
+  const styles = useEstilos(crearEstilos);
   return (
     <Pressable
       style={({ pressed }) => [styles.boton, pressed && styles.presionado]}
@@ -44,35 +47,36 @@ export function BotonFlotante({
   );
 }
 
-const styles = StyleSheet.create({
-  boton: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: colors.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: '#0F2A4A',
-    shadowOpacity: 0.2,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 6,
-  },
-  presionado: { opacity: 0.75 },
-  texto: { fontSize: 18, fontWeight: '700', color: colors.primary },
-  insignia: {
-    position: 'absolute',
-    top: -2,
-    right: -2,
-    minWidth: 20,
-    height: 20,
-    borderRadius: 10,
-    paddingHorizontal: 5,
-    backgroundColor: colors.accent,
-    borderWidth: 2,
-    borderColor: colors.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  insigniaTexto: { color: colors.onPeligro, fontSize: 10, fontWeight: '800' },
-});
+const crearEstilos = (colors: Colores) =>
+  StyleSheet.create({
+    boton: {
+      width: 48,
+      height: 48,
+      borderRadius: 24,
+      backgroundColor: colors.surface,
+      alignItems: 'center',
+      justifyContent: 'center',
+      shadowColor: '#0F2A4A',
+      shadowOpacity: 0.2,
+      shadowRadius: 8,
+      shadowOffset: { width: 0, height: 2 },
+      elevation: 6,
+    },
+    presionado: { opacity: 0.75 },
+    texto: { fontSize: 18, fontWeight: '700', color: colors.primary },
+    insignia: {
+      position: 'absolute',
+      top: -2,
+      right: -2,
+      minWidth: 20,
+      height: 20,
+      borderRadius: 10,
+      paddingHorizontal: 5,
+      backgroundColor: colors.accent,
+      borderWidth: 2,
+      borderColor: colors.surface,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    insigniaTexto: { color: colors.onPeligro, fontSize: 10, fontWeight: '800' },
+  });

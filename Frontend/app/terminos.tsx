@@ -1,7 +1,8 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Aviso } from '../src/components/Etiquetas';
-import { colors } from '../src/theme/colors';
+import type { Colores } from '../src/theme/colors';
+import { useEstilos } from '../src/theme/useTema';
 
 // ACC-01 y RNF-14: términos de uso y política de privacidad que se aceptan al crear la cuenta.
 // BORRADOR: el texto definitivo lo debe aprobar el cliente. Al cambiarlo, actualizar VERSION.
@@ -54,6 +55,7 @@ const SECCIONES: { titulo: string; parrafos: string[] }[] = [
 ];
 
 export default function TerminosScreen() {
+  const styles = useEstilos(crearEstilos);
   return (
     <ScrollView contentContainerStyle={styles.contenido}>
       <Text style={styles.titulo}>Términos de uso y política de privacidad</Text>
@@ -73,11 +75,12 @@ export default function TerminosScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  contenido: { padding: 16, gap: 14, paddingBottom: 40 },
-  titulo: { fontSize: 20, fontWeight: '700', color: colors.text },
-  version: { fontSize: 13, color: colors.textMuted, marginTop: -8 },
-  seccion: { gap: 6 },
-  subtitulo: { fontSize: 16, fontWeight: '700', color: colors.text },
-  parrafo: { fontSize: 15, lineHeight: 22, color: colors.text },
-});
+const crearEstilos = (colors: Colores) =>
+  StyleSheet.create({
+    contenido: { padding: 16, gap: 14, paddingBottom: 40 },
+    titulo: { fontSize: 20, fontWeight: '700', color: colors.text },
+    version: { fontSize: 13, color: colors.textMuted, marginTop: -8 },
+    seccion: { gap: 6 },
+    subtitulo: { fontSize: 16, fontWeight: '700', color: colors.text },
+    parrafo: { fontSize: 15, lineHeight: 22, color: colors.text },
+  });

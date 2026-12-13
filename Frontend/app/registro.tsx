@@ -16,11 +16,14 @@ import { CajaError } from '../src/components/Estados';
 import { Boton, Campo, CampoPassword, Selector } from '../src/components/Formulario';
 import { ReglasPassword } from '../src/components/ReglasPassword';
 import { useUsuario } from '../src/session/UsuarioContext';
-import { colors } from '../src/theme/colors';
+import type { Colores } from '../src/theme/colors';
+import { useColores, useEstilos } from '../src/theme/useTema';
 
 // ACC-01: registro de pasajero. Tras enviar los datos, sigue la pantalla del código (/verificar).
 // La verificación en dos pasos se activa después, desde la pestaña Cuenta.
 export default function RegistroScreen() {
+  const colors = useColores();
+  const styles = useEstilos(crearEstilos);
   const router = useRouter();
   const { iniciarSesion } = useUsuario();
 
@@ -262,25 +265,26 @@ export default function RegistroScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  contenido: { padding: 16, gap: 14, paddingBottom: 40 },
-  titulo: { fontSize: 20, fontWeight: '700', color: colors.text },
-  ayuda: { fontSize: 14, color: colors.textMuted },
-  terminos: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderWidth: 1,
-    borderRadius: 10,
-    padding: 12,
-  },
-  terminosTexto: { flex: 1, fontSize: 14, color: colors.text },
-  leer: { color: colors.primary, fontWeight: '600', fontSize: 14, marginTop: -6 },
-  separador: { height: 1, backgroundColor: colors.border, marginVertical: 6 },
-  enlace: { color: colors.primary, fontWeight: '600' },
-  legal: { fontSize: 12, color: colors.textMuted, textAlign: 'center' },
-  oCorreo: { textAlign: 'center', color: colors.textMuted, marginTop: 4 },
-  invitadoTitulo: { fontSize: 16, fontWeight: '700', color: colors.text },
-});
+const crearEstilos = (colors: Colores) =>
+  StyleSheet.create({
+    contenido: { padding: 16, gap: 14, paddingBottom: 40 },
+    titulo: { fontSize: 20, fontWeight: '700', color: colors.text },
+    ayuda: { fontSize: 14, color: colors.textMuted },
+    terminos: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 10,
+      backgroundColor: colors.surface,
+      borderColor: colors.border,
+      borderWidth: 1,
+      borderRadius: 10,
+      padding: 12,
+    },
+    terminosTexto: { flex: 1, fontSize: 14, color: colors.text },
+    leer: { color: colors.primary, fontWeight: '600', fontSize: 14, marginTop: -6 },
+    separador: { height: 1, backgroundColor: colors.border, marginVertical: 6 },
+    enlace: { color: colors.primary, fontWeight: '600' },
+    legal: { fontSize: 12, color: colors.textMuted, textAlign: 'center' },
+    oCorreo: { textAlign: 'center', color: colors.textMuted, marginTop: 4 },
+    invitadoTitulo: { fontSize: 16, fontWeight: '700', color: colors.text },
+  });

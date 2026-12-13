@@ -14,9 +14,10 @@ import { textoDeError } from '../../api/client';
 import type { VehiculoMonitoreo } from '../../api/tipos';
 import { useEnVivo } from '../../hooks/useEnVivo';
 import { usePantallaMapa } from '../../hooks/usePantallaMapa';
-import { colors } from '../../theme/colors';
+import type { Colores } from '../../theme/colors';
+import { useColores, useEstilos } from '../../theme/useTema';
 import { rangoHoras } from '../../utils/fechas';
-import { etiquetaEstadoVehiculo } from '../../utils/textos';
+import { etiquetaEstadoVehiculo, plural } from '../../utils/textos';
 import { Cargando, ErrorMensaje, Vacio } from '../Estados';
 import { InsigniaLinea } from '../Etiquetas';
 import { BotonFlotante } from '../mapa/BotonFlotante';
@@ -31,6 +32,8 @@ const ALTURAS = [170, 0.45, 0.88];
 // ADM-04: el administrador ve en el mapa los vehículos en circulación y, al tocar uno,
 // su conductor y turno, línea y sentido, última ubicación, solicitudes, estado e incidencias.
 export function Monitoreo() {
+  const colors = useColores();
+  const styles = useEstilos(crearEstilos);
   usePantallaMapa();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -129,8 +132,12 @@ export function Monitoreo() {
               <TextoActualizacion vehiculo={v} />
               {(v.solicitudes_pendientes.length > 0 || v.incidencias.length > 0) && (
                 <Text style={styles.dato}>
-                  {v.solicitudes_pendientes.reduce((n, s) => n + s.total, 0)} solicitudes ·{' '}
-                  {v.incidencias.length} incidencias
+                  {plural(
+                    v.solicitudes_pendientes.reduce((n, s) => n + s.total, 0),
+                    'solicitud',
+                    'solicitudes',
+                  )}{' '}
+                  · {plural(v.incidencias.length, 'incidencia', 'incidencias')}
                 </Text>
               )}
             </View>
@@ -211,6 +218,7 @@ export function Monitoreo() {
 }
 
 function Detalle({ v, onVerTurno }: { v: VehiculoMonitoreo; onVerTurno: (id: number) => void }) {
+  const styles = useEstilos(crearEstilos);
   return (
     <ScrollView contentContainerStyle={styles.detalle}>
       <View style={styles.filaSimple}>
@@ -287,6 +295,7 @@ function Detalle({ v, onVerTurno }: { v: VehiculoMonitoreo; onVerTurno: (id: num
 }
 
 function Seccion({ titulo, children }: { titulo: string; children: ReactNode }) {
+  const styles = useEstilos(crearEstilos);
   return (
     <View style={styles.seccion}>
       <Text style={styles.seccionTitulo}>{titulo}</Text>
@@ -295,83 +304,84 @@ function Seccion({ titulo, children }: { titulo: string; children: ReactNode }) 
   );
 }
 
-const styles = StyleSheet.create({
-  pantalla: { flex: 1, backgroundColor: colors.background },
-  arriba: {
-    position: 'absolute',
-    left: 16,
-    right: 16,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
-  resumen: {
-    flex: 1,
-    height: 48,
-    borderRadius: 24,
-    paddingHorizontal: 14,
-    backgroundColor: colors.surface,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    elevation: 6,
-    shadowColor: '#0F2A4A',
-    shadowOpacity: 0.2,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 },
-  },
-  resumenTexto: { fontSize: 13, fontWeight: '700', color: colors.text },
-  alerta: { color: colors.warning },
-  peligro: { color: colors.accent },
-  encabezado: { paddingHorizontal: 16, paddingBottom: 8, gap: 2 },
-  encabezadoTitulo: { fontSize: 18, fontWeight: '700', color: colors.text },
-  volver: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 4 },
-  volverTexto: { color: colors.primary, fontWeight: '700', fontSize: 15 },
-  lista: { paddingHorizontal: 16, paddingBottom: 16 },
-  fila: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    paddingVertical: 12,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.border,
-  },
-  filaSimple: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  presionada: { opacity: 0.6 },
-  textos: { flex: 1, gap: 2 },
-  titulo: { fontSize: 16, fontWeight: '700', color: colors.text },
-  dato: { fontSize: 14, color: colors.textMuted },
-  valor: { fontSize: 15, color: colors.text, fontWeight: '500' },
-  detalle: { paddingHorizontal: 16, paddingBottom: 24, gap: 14 },
-  seccion: { gap: 4 },
-  seccionTitulo: { fontSize: 12, fontWeight: '700', color: colors.textMuted, letterSpacing: 0.5 },
-  boton: {
-    height: 48,
-    borderRadius: 12,
-    backgroundColor: colors.text,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  botonTexto: { color: colors.surface, fontWeight: '700', fontSize: 15 },
-  simulador: {
-    marginTop: 16,
-    backgroundColor: colors.warningBg,
-    borderRadius: 12,
-    padding: 12,
-    gap: 6,
-  },
-  simuladorTitulo: { fontSize: 14, fontWeight: '700', color: colors.warning },
-  filaBotones: { flexDirection: 'row', gap: 10 },
-  botonChico: {
-    flex: 1,
-    height: 40,
-    borderRadius: 10,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.warning,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  botonChicoTexto: { color: colors.warning, fontWeight: '700' },
-  deshabilitado: { opacity: 0.5 },
-});
+const crearEstilos = (colors: Colores) =>
+  StyleSheet.create({
+    pantalla: { flex: 1, backgroundColor: colors.background },
+    arriba: {
+      position: 'absolute',
+      left: 16,
+      right: 16,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 10,
+    },
+    resumen: {
+      flex: 1,
+      height: 48,
+      borderRadius: 24,
+      paddingHorizontal: 14,
+      backgroundColor: colors.surface,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      elevation: 6,
+      shadowColor: '#0F2A4A',
+      shadowOpacity: 0.2,
+      shadowRadius: 8,
+      shadowOffset: { width: 0, height: 2 },
+    },
+    resumenTexto: { fontSize: 13, fontWeight: '700', color: colors.text },
+    alerta: { color: colors.warning },
+    peligro: { color: colors.accent },
+    encabezado: { paddingHorizontal: 16, paddingBottom: 8, gap: 2 },
+    encabezadoTitulo: { fontSize: 18, fontWeight: '700', color: colors.text },
+    volver: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 4 },
+    volverTexto: { color: colors.primary, fontWeight: '700', fontSize: 15 },
+    lista: { paddingHorizontal: 16, paddingBottom: 16 },
+    fila: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+      paddingVertical: 12,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: colors.border,
+    },
+    filaSimple: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+    presionada: { opacity: 0.6 },
+    textos: { flex: 1, gap: 2 },
+    titulo: { fontSize: 16, fontWeight: '700', color: colors.text },
+    dato: { fontSize: 14, color: colors.textMuted },
+    valor: { fontSize: 15, color: colors.text, fontWeight: '500' },
+    detalle: { paddingHorizontal: 16, paddingBottom: 24, gap: 14 },
+    seccion: { gap: 4 },
+    seccionTitulo: { fontSize: 12, fontWeight: '700', color: colors.textMuted, letterSpacing: 0.5 },
+    boton: {
+      height: 48,
+      borderRadius: 12,
+      backgroundColor: colors.text,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    botonTexto: { color: colors.surface, fontWeight: '700', fontSize: 15 },
+    simulador: {
+      marginTop: 16,
+      backgroundColor: colors.warningBg,
+      borderRadius: 12,
+      padding: 12,
+      gap: 6,
+    },
+    simuladorTitulo: { fontSize: 14, fontWeight: '700', color: colors.warning },
+    filaBotones: { flexDirection: 'row', gap: 10 },
+    botonChico: {
+      flex: 1,
+      height: 40,
+      borderRadius: 10,
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.warning,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    botonChicoTexto: { color: colors.warning, fontWeight: '700' },
+    deshabilitado: { opacity: 0.5 },
+  });

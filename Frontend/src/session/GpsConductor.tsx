@@ -101,7 +101,8 @@ export function GpsConductorProvider({ children }: { children: ReactNode }) {
     suscripcion.current = null;
     ultimaLectura.current = null;
     viajeActivo.current = null;
-    void deactivateKeepAwake(ETIQUETA_PANTALLA);
+    // Si nunca se activó (o en la web), puede fallar: no importa.
+    deactivateKeepAwake(ETIQUETA_PANTALLA).catch(() => {});
   }, []);
 
   const detener = useCallback(() => {
@@ -136,7 +137,7 @@ export function GpsConductorProvider({ children }: { children: ReactNode }) {
       setViajeId(viaje.viajeId);
       setModo(nuevoModo);
       setEstado('buscando');
-      void activateKeepAwakeAsync(ETIQUETA_PANTALLA);
+      activateKeepAwakeAsync(ETIQUETA_PANTALLA).catch(() => {});
       const inicio = Date.now();
 
       // De dónde sale cada posición: del GPS del teléfono o del recorrido simulado.

@@ -7,6 +7,7 @@ const { Op } = require('sequelize');
 
 const definicionReal = require('./lineas');
 const { generarCatalogo } = require('./generador');
+const { depurarCatalogo } = require('./depurar');
 const { descargarCalles, crearRuteador } = require('./fuentes');
 const { crearRuta } = require('../../ubicacion/geo');
 const { conflict } = require('../../../utils/httpErrors');
@@ -78,7 +79,7 @@ async function generarYGuardar({
   const total = definicion.LINEAS.length * 2;
   let hechos = 0;
   progreso(0, total);
-  const { catalogo, avisos, vistaPrevia } = await generarCatalogo({
+  const { catalogo, avisos } = await generarCatalogo({
     vias: calles.vias,
     paradas: calles.paradas,
     definicion,
@@ -89,14 +90,54 @@ async function generarYGuardar({
       informar(t);
     },
   });
+  // Se quitan los rodeos del trazado y se ordenan los nombres de los terminales.
+  for (const cambio of depurarCatalogo(catalogo).cambios) informar(cambio);
   avisos.push(...revisarCatalogo(catalogo));
 
   const salida = { fuente: FUENTE, generado_en: new Date().toISOString(), ...catalogo };
-  fs.mkdirSync(path.dirname(rutas.catalogo), { recursive: true });
-  fs.writeFileSync(rutas.catalogo, `${JSON.stringify(salida)}\n`);
-  fs.mkdirSync(path.dirname(rutas.vista), { recursive: true });
-  fs.writeFileSync(rutas.vista, JSON.stringify(vistaPrevia));
+  guardarCatalogo(salida, rutas);
   return { catalogo: salida, avisos };
+}
+
+/** Escribe el catálogo y su vista previa (para revisarla en https://geojson.io). */
+function guardarCatalogo(catalogo, rutas = RUTAS) {
+  fs.mkdirSync(path.dirname(rutas.catalogo), { recursive: true });
+  fs.writeFileSync(rutas.catalogo, `${JSON.stringify(catalogo)}\n`);
+  fs.mkdirSync(path.dirname(rutas.vista), { recursive: true });
+  fs.writeFileSync(rutas.vista, JSON.stringify(vistaPrevia(catalogo)));
+}
+
+/** GeoJSON con el trazado de cada recorrido y los paraderos. */
+function vistaPrevia(catalogo) {
+  const features = [];
+  for (const l of catalogo.lineas) {
+    for (const [sentido, r] of Object.entries(l.recorridos)) {
+      if (!r.trazado) continue;
+      features.push({
+        type: 'Feature',
+        properties: { linea: l.codigo, sentido, stroke: l.color, 'stroke-width': 4 },
+        geometry: { type: 'LineString', coordinates: r.trazado.map(([lat, lng]) => [lng, lat]) },
+      });
+    }
+  }
+  for (const [codigo, nombre, lat, lng] of catalogo.paraderos) {
+    features.push({
+      type: 'Feature',
+      properties: { codigo, nombre, 'marker-size': 'small' },
+      geometry: { type: 'Point', coordinates: [lng, lat] },
+    });
+  }
+  return { type: 'FeatureCollection', features };
+}
+
+/** Depura el catálogo ya generado sin volver a trazarlo (no necesita internet). */
+function depurarGuardado(rutas = RUTAS) {
+  const catalogo = leerCatalogo(rutas.catalogo);
+  if (!catalogo) throw new Error('Todavía no se genera el catálogo de Antofagasta.');
+  const { cambios } = depurarCatalogo(catalogo);
+  const avisos = revisarCatalogo(catalogo);
+  guardarCatalogo(catalogo, rutas);
+  return { catalogo, cambios, avisos };
 }
 
 /** El catálogo guardado, o null si todavía no se genera. */
@@ -224,6 +265,7 @@ async function aplicarCatalogo(
 }
 
 module.exports = {
+  depurarGuardado,
   generarYGuardar,
   leerCatalogo,
   aplicarCatalogo,

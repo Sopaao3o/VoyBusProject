@@ -9,11 +9,13 @@ import { Boton, Campo } from '../../src/components/Formulario';
 import { MargenConfig } from '../../src/components/MargenConfig';
 import { useApi } from '../../src/hooks/useApi';
 import { useUsuario } from '../../src/session/UsuarioContext';
-import { colors } from '../../src/theme/colors';
+import type { Colores } from '../../src/theme/colors';
+import { useEstilos } from '../../src/theme/useTema';
 import { fechaHora, fechaValida, rangoHoras } from '../../src/utils/fechas';
 
 // ADM-03: gestión de turnos (solo administrador).
 export default function TurnosScreen() {
+  const styles = useEstilos(crearEstilos);
   const router = useRouter();
   const { usuario } = useUsuario();
   const [fecha, setFecha] = useState('');
@@ -83,18 +85,19 @@ export default function TurnosScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  contenido: { padding: 16, gap: 12 },
-  vacio: { color: colors.textMuted, textAlign: 'center', marginTop: 12 },
-  tarjeta: {
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderWidth: 1,
-    borderRadius: 12,
-    padding: 14,
-    gap: 4,
-  },
-  fila: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  conductor: { fontSize: 16, fontWeight: '700', color: colors.text },
-  detalle: { color: colors.textMuted, fontSize: 14 },
-});
+const crearEstilos = (colors: Colores) =>
+  StyleSheet.create({
+    contenido: { padding: 16, gap: 12 },
+    vacio: { color: colors.textMuted, textAlign: 'center', marginTop: 12 },
+    tarjeta: {
+      backgroundColor: colors.surface,
+      borderColor: colors.border,
+      borderWidth: 1,
+      borderRadius: 12,
+      padding: 14,
+      gap: 4,
+    },
+    fila: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+    conductor: { fontSize: 16, fontWeight: '700', color: colors.text },
+    detalle: { color: colors.textMuted, fontSize: 14 },
+  });

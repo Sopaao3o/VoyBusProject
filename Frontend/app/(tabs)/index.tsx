@@ -32,7 +32,8 @@ import { useFavoritos } from '../../src/hooks/useFavoritos';
 import { useMiUbicacion } from '../../src/hooks/useMiUbicacion';
 import { usePantallaMapa } from '../../src/hooks/usePantallaMapa';
 import { useUsuario } from '../../src/session/UsuarioContext';
-import { colors } from '../../src/theme/colors';
+import type { Colores } from '../../src/theme/colors';
+import { useColores, useEstilos } from '../../src/theme/useTema';
 
 type Vista = 'lineas' | 'paraderos' | 'favoritos';
 
@@ -60,6 +61,8 @@ const redondear = (n: number | undefined) => (n === undefined ? null : Math.roun
 // cercano con las micros que vienen, y un panel para buscar líneas (RED-01) y paraderos.
 // Sirve igual con o sin sesión; el pasajero tiene además el acceso para subir a una micro.
 function InicioMapa() {
+  const colors = useColores();
+  const styles = useEstilos(crearEstilos);
   usePantallaMapa();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -356,50 +359,51 @@ function InicioMapa() {
   );
 }
 
-const styles = StyleSheet.create({
-  pantalla: { flex: 1, backgroundColor: colors.background },
-  arriba: {
-    position: 'absolute',
-    left: 16,
-    right: 16,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  acciones: { flexDirection: 'row', gap: 10 },
-  encabezado: { paddingHorizontal: 16, gap: 12, paddingBottom: 8 },
-  buscador: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    height: 50,
-    paddingHorizontal: 14,
-    borderRadius: 14,
-    backgroundColor: '#F1F4F8',
-  },
-  input: { flex: 1, fontSize: 16, color: colors.text, paddingVertical: 0 },
-  vistas: { flexDirection: 'row', gap: 8 },
-  vista: {
-    height: 36,
-    paddingHorizontal: 14,
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: colors.border,
-    justifyContent: 'center',
-  },
-  vistaActiva: { backgroundColor: colors.primary, borderColor: colors.primary },
-  vistaTexto: { fontSize: 14, fontWeight: '600', color: colors.text },
-  vistaTextoActiva: { color: colors.surface },
-  subir: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 10,
-    height: 52,
-    borderRadius: 14,
-    backgroundColor: colors.text,
-  },
-  subirPresionado: { opacity: 0.85 },
-  subirEnViaje: { backgroundColor: colors.primary },
-  subirTexto: { color: colors.surface, fontSize: 16, fontWeight: '700' },
-  lista: { paddingHorizontal: 16, paddingBottom: 16 },
-});
+const crearEstilos = (colors: Colores) =>
+  StyleSheet.create({
+    pantalla: { flex: 1, backgroundColor: colors.background },
+    arriba: {
+      position: 'absolute',
+      left: 16,
+      right: 16,
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+    },
+    acciones: { flexDirection: 'row', gap: 10 },
+    encabezado: { paddingHorizontal: 16, gap: 12, paddingBottom: 8 },
+    buscador: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 10,
+      height: 50,
+      paddingHorizontal: 14,
+      borderRadius: 14,
+      backgroundColor: colors.background,
+    },
+    input: { flex: 1, fontSize: 16, color: colors.text, paddingVertical: 0 },
+    vistas: { flexDirection: 'row', gap: 8 },
+    vista: {
+      height: 36,
+      paddingHorizontal: 14,
+      borderRadius: 18,
+      borderWidth: 1,
+      borderColor: colors.border,
+      justifyContent: 'center',
+    },
+    vistaActiva: { backgroundColor: colors.primary, borderColor: colors.primary },
+    vistaTexto: { fontSize: 14, fontWeight: '600', color: colors.text },
+    vistaTextoActiva: { color: colors.surface },
+    subir: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 10,
+      height: 52,
+      borderRadius: 14,
+      backgroundColor: colors.text,
+    },
+    subirPresionado: { opacity: 0.85 },
+    subirEnViaje: { backgroundColor: colors.primary },
+    subirTexto: { color: colors.surface, fontSize: 16, fontWeight: '700' },
+    lista: { paddingHorizontal: 16, paddingBottom: 16 },
+  });

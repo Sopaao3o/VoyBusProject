@@ -2,11 +2,14 @@ import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { Linea, Paradero } from '../../api/tipos';
-import { colors } from '../../theme/colors';
+import type { Colores } from '../../theme/colors';
+import { useColores, useEstilos } from '../../theme/useTema';
 import { Aviso, InsigniaLinea } from '../Etiquetas';
 
 /** Una línea en la lista del panel (RED-01). */
 export function FilaLinea({ linea, onPress }: { linea: Linea; onPress: () => void }) {
+  const colors = useColores();
+  const styles = useEstilos(crearEstilos);
   return (
     <Pressable
       style={({ pressed }) => [styles.fila, pressed && styles.presionada]}
@@ -41,6 +44,8 @@ export function FilaParadero({
   favorito: boolean;
   onPress: () => void;
 }) {
+  const colors = useColores();
+  const styles = useEstilos(crearEstilos);
   return (
     <Pressable
       style={({ pressed }) => [styles.fila, pressed && styles.presionada]}
@@ -68,25 +73,26 @@ export function FilaParadero({
   );
 }
 
-const styles = StyleSheet.create({
-  fila: {
-    paddingVertical: 12,
-    gap: 8,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.border,
-  },
-  presionada: { opacity: 0.6 },
-  linea: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  textos: { flex: 1, gap: 2 },
-  titulo: { fontSize: 16, fontWeight: '600', color: colors.text },
-  detalle: { fontSize: 13, color: colors.textMuted },
-  icono: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: '#E8F0FC',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  iconoFavorito: { backgroundColor: colors.primary },
-});
+const crearEstilos = (colors: Colores) =>
+  StyleSheet.create({
+    fila: {
+      paddingVertical: 12,
+      gap: 8,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: colors.border,
+    },
+    presionada: { opacity: 0.6 },
+    linea: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+    textos: { flex: 1, gap: 2 },
+    titulo: { fontSize: 16, fontWeight: '600', color: colors.text },
+    detalle: { fontSize: 13, color: colors.textMuted },
+    icono: {
+      width: 36,
+      height: 36,
+      borderRadius: 18,
+      backgroundColor: colors.surfaceAlt,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    iconoFavorito: { backgroundColor: colors.primary },
+  });

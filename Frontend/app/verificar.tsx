@@ -8,11 +8,13 @@ import { CajaError } from '../src/components/Estados';
 import { Aviso } from '../src/components/Etiquetas';
 import { Boton, Campo } from '../src/components/Formulario';
 import { useUsuario } from '../src/session/UsuarioContext';
-import { colors } from '../src/theme/colors';
+import type { Colores } from '../src/theme/colors';
+import { useEstilos } from '../src/theme/useTema';
 
 // ACC-01: confirmar el código enviado al correo o teléfono. Se llega aquí después de registrarse
 // o desde el inicio de sesión, cuando la cuenta todavía está sin verificar.
 export default function VerificarScreen() {
+  const styles = useEstilos(crearEstilos);
   const router = useRouter();
   const { iniciarSesion } = useUsuario();
   const parametros = useLocalSearchParams<{ canal: string; contacto: string; codigo?: string }>();
@@ -101,9 +103,10 @@ export default function VerificarScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  contenido: { padding: 16, gap: 14, paddingBottom: 40 },
-  titulo: { fontSize: 20, fontWeight: '700', color: colors.text },
-  ayuda: { fontSize: 14, color: colors.textMuted },
-  aviso: { fontSize: 14, color: colors.primary, fontWeight: '600' },
-});
+const crearEstilos = (colors: Colores) =>
+  StyleSheet.create({
+    contenido: { padding: 16, gap: 14, paddingBottom: 40 },
+    titulo: { fontSize: 20, fontWeight: '700', color: colors.text },
+    ayuda: { fontSize: 14, color: colors.textMuted },
+    aviso: { fontSize: 14, color: colors.primary, fontWeight: '600' },
+  });

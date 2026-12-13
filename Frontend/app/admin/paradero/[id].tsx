@@ -12,7 +12,8 @@ import { Boton, Campo } from '../../../src/components/Formulario';
 import { ANTOFAGASTA, Mapa } from '../../../src/components/mapa/Mapa';
 import { useApi } from '../../../src/hooks/useApi';
 import { useMiUbicacion } from '../../../src/hooks/useMiUbicacion';
-import { colors } from '../../../src/theme/colors';
+import type { Colores } from '../../../src/theme/colors';
+import { useColores, useEstilos } from '../../../src/theme/useTema';
 
 interface Punto {
   latitude: number;
@@ -22,6 +23,8 @@ interface Punto {
 // ADM-01: crear o editar un paradero: código, nombre, activo y su ubicación, que se elige
 // tocando el mapa o arrastrando el marcador. `id = "nuevo"` crea uno.
 export default function ParaderoAdminScreen() {
+  const colors = useColores();
+  const styles = useEstilos(crearEstilos);
   const { id } = useLocalSearchParams<{ id: string }>();
   const esNuevo = id === 'nuevo';
   const router = useRouter();
@@ -193,31 +196,32 @@ export default function ParaderoAdminScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  contenido: { padding: 16, gap: 12, paddingBottom: 40 },
-  mapa: { height: 260, borderRadius: 16, overflow: 'hidden', backgroundColor: colors.border },
-  filaUbicacion: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  flex: { flex: 1, gap: 2 },
-  aqui: {
-    paddingHorizontal: 12,
-    height: 38,
-    borderRadius: 19,
-    borderWidth: 1,
-    borderColor: colors.primary,
-    justifyContent: 'center',
-  },
-  aquiTexto: { color: colors.primary, fontWeight: '700' },
-  interruptor: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    backgroundColor: colors.surface,
-    borderRadius: 12,
-    padding: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  etiqueta: { fontSize: 14, fontWeight: '600', color: colors.text },
-  ayuda: { fontSize: 13, color: colors.textMuted },
-  usos: { backgroundColor: colors.surface, borderRadius: 12, padding: 12, gap: 4 },
-});
+const crearEstilos = (colors: Colores) =>
+  StyleSheet.create({
+    contenido: { padding: 16, gap: 12, paddingBottom: 40 },
+    mapa: { height: 260, borderRadius: 16, overflow: 'hidden', backgroundColor: colors.border },
+    filaUbicacion: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+    flex: { flex: 1, gap: 2 },
+    aqui: {
+      paddingHorizontal: 12,
+      height: 38,
+      borderRadius: 19,
+      borderWidth: 1,
+      borderColor: colors.primary,
+      justifyContent: 'center',
+    },
+    aquiTexto: { color: colors.primary, fontWeight: '700' },
+    interruptor: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+      backgroundColor: colors.surface,
+      borderRadius: 12,
+      padding: 12,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    etiqueta: { fontSize: 14, fontWeight: '600', color: colors.text },
+    ayuda: { fontSize: 13, color: colors.textMuted },
+    usos: { backgroundColor: colors.surface, borderRadius: 12, padding: 12, gap: 4 },
+  });

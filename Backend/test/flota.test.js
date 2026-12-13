@@ -442,3 +442,22 @@ test('ADM-02: habilitar y deshabilitar un vehículo lo saca o lo devuelve a las 
     404,
   );
 });
+
+test('ADM-02: un conductor con un turno en curso no se deshabilita hasta que lo termine', async () => {
+  const turno = await models.Turno.create({
+    conductor_id: 2,
+    vehiculo_id: 6,
+    estado: 'en_curso',
+    inicio_planificado: '2027-06-01T08:00:00.000Z',
+    termino_planificado: '2027-06-01T16:00:00.000Z',
+  });
+  const r = await call('PUT', '/conductores/2/habilitacion', { body: { habilitado: false } });
+  assert.equal(r.status, 409);
+  assert.equal(r.body.error.code, 'TURNO_EN_CURSO');
+  assert.equal((await models.Usuario.findByPk(2)).estado, 'habilitado');
+
+  await turno.update({ estado: 'finalizado' });
+  const despues = await call('PUT', '/conductores/2/habilitacion', { body: { habilitado: false } });
+  assert.equal(despues.status, 200);
+  await call('PUT', '/conductores/2/habilitacion', { body: { habilitado: true } });
+});

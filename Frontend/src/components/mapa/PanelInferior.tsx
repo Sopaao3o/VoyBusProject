@@ -9,7 +9,8 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors } from '../../theme/colors';
+import type { Colores } from '../../theme/colors';
+import { useEstilos } from '../../theme/useTema';
 
 // Espacio que siempre queda libre arriba, para los botones flotantes sobre el mapa.
 const ESPACIO_SUPERIOR = 84;
@@ -42,6 +43,7 @@ export function PanelInferior({
   encabezado,
   children,
 }: Props) {
+  const styles = useEstilos(crearEstilos);
   const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const disponible = height - insets.top - ESPACIO_SUPERIOR;
@@ -126,25 +128,26 @@ export function PanelInferior({
   );
 }
 
-const styles = StyleSheet.create({
-  panel: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: colors.surface,
-    borderTopLeftRadius: 22,
-    borderTopRightRadius: 22,
-    shadowColor: '#0F2A4A',
-    shadowOpacity: 0.18,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: -4 },
-    elevation: 16,
-  },
-  zonaBarra: { alignItems: 'center', paddingTop: 10, paddingBottom: 8 },
-  barra: { width: 40, height: 5, borderRadius: 3, backgroundColor: colors.border },
-  contenido: { flex: 1 },
-});
+const crearEstilos = (colors: Colores) =>
+  StyleSheet.create({
+    panel: {
+      position: 'absolute',
+      left: 0,
+      right: 0,
+      bottom: 0,
+      backgroundColor: colors.surface,
+      borderTopLeftRadius: 22,
+      borderTopRightRadius: 22,
+      shadowColor: '#0F2A4A',
+      shadowOpacity: 0.18,
+      shadowRadius: 16,
+      shadowOffset: { width: 0, height: -4 },
+      elevation: 16,
+    },
+    zonaBarra: { alignItems: 'center', paddingTop: 10, paddingBottom: 8 },
+    barra: { width: 40, height: 5, borderRadius: 3, backgroundColor: colors.border },
+    contenido: { flex: 1 },
+  });
 
 function mover(valor: Animated.Value, destino: number) {
   Animated.spring(valor, {

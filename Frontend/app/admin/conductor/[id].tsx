@@ -13,13 +13,15 @@ import { CajaError, Cargando, ErrorMensaje } from '../../../src/components/Estad
 import { Boton, Campo, CampoPassword } from '../../../src/components/Formulario';
 import { ReglasPassword } from '../../../src/components/ReglasPassword';
 import { useApi } from '../../../src/hooks/useApi';
-import { colors } from '../../../src/theme/colors';
+import type { Colores } from '../../../src/theme/colors';
+import { useEstilos } from '../../../src/theme/useTema';
 import { fechaHora } from '../../../src/utils/fechas';
 
 // ADM-02: registrar o editar un conductor (nombre, identificador, datos de contacto y estado de
 // la cuenta). `id = "nuevo"` crea la cuenta con su contraseña inicial; después la contraseña solo
 // la puede cambiar el propio conductor desde su cuenta.
 export default function ConductorAdminScreen() {
+  const styles = useEstilos(crearEstilos);
   const { id } = useLocalSearchParams<{ id: string }>();
   const esNuevo = id === 'nuevo';
   const router = useRouter();
@@ -334,31 +336,32 @@ export default function ConductorAdminScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  contenido: { padding: 16, gap: 14, paddingBottom: 40 },
-  resumen: {
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderWidth: 1,
-    borderRadius: 12,
-    padding: 12,
-    gap: 3,
-  },
-  titulo: { fontSize: 18, fontWeight: '700', color: colors.text },
-  subtitulo: { fontSize: 17, fontWeight: '700', color: colors.text, marginTop: 4 },
-  interruptor: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    backgroundColor: colors.surface,
-    borderRadius: 12,
-    padding: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  flex: { flex: 1, gap: 2 },
-  etiqueta: { fontSize: 14, fontWeight: '600', color: colors.text },
-  ayuda: { fontSize: 13, color: colors.textMuted },
-  multilinea: { minHeight: 80, textAlignVertical: 'top' },
-  dato: { fontSize: 14, color: colors.textMuted },
-});
+const crearEstilos = (colors: Colores) =>
+  StyleSheet.create({
+    contenido: { padding: 16, gap: 14, paddingBottom: 40 },
+    resumen: {
+      backgroundColor: colors.surface,
+      borderColor: colors.border,
+      borderWidth: 1,
+      borderRadius: 12,
+      padding: 12,
+      gap: 3,
+    },
+    titulo: { fontSize: 18, fontWeight: '700', color: colors.text },
+    subtitulo: { fontSize: 17, fontWeight: '700', color: colors.text, marginTop: 4 },
+    interruptor: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+      backgroundColor: colors.surface,
+      borderRadius: 12,
+      padding: 12,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    flex: { flex: 1, gap: 2 },
+    etiqueta: { fontSize: 14, fontWeight: '600', color: colors.text },
+    ayuda: { fontSize: 13, color: colors.textMuted },
+    multilinea: { minHeight: 80, textAlignVertical: 'top' },
+    dato: { fontSize: 14, color: colors.textMuted },
+  });

@@ -34,7 +34,8 @@ import { useApi } from '../../../src/hooks/useApi';
 import { normalizarBusqueda } from '../../../src/utils/textos';
 import { fechaHora } from '../../../src/utils/fechas';
 import { caminoDelRecorrido, coordenadasMapa } from '../../../src/utils/recorrido';
-import { colors } from '../../../src/theme/colors';
+import type { Colores } from '../../../src/theme/colors';
+import { useColores, useEstilos } from '../../../src/theme/useTema';
 
 // ADM-01: crear o editar un recorrido: días, horarios, activo y los paraderos en orden
 // (el primero es el inicio y el último el término). Con viajes en curso, el servidor no deja
@@ -42,6 +43,8 @@ import { colors } from '../../../src/theme/colors';
 // El trazado por las calles se genera aquí (servicio de rutas OSRM) con los paraderos guardados.
 // `id = "nuevo"` crea uno, con `?linea=` y `?sentido=`.
 export default function RecorridoAdminScreen() {
+  const colors = useColores();
+  const styles = useEstilos(crearEstilos);
   const params = useLocalSearchParams<{ id: string; linea?: string; sentido?: Sentido }>();
   const esNuevo = params.id === 'nuevo';
   const router = useRouter();
@@ -389,70 +392,71 @@ export default function RecorridoAdminScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  trazado: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    backgroundColor: colors.surface,
-    borderRadius: 12,
-    padding: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  botonesTrazado: { gap: 8 },
-  contenido: { padding: 16, gap: 12, paddingBottom: 40 },
-  mapa: { height: 220, borderRadius: 16, overflow: 'hidden', backgroundColor: colors.border },
-  interruptor: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    backgroundColor: colors.surface,
-    borderRadius: 12,
-    padding: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  textos: { flex: 1, gap: 2 },
-  etiqueta: { fontSize: 14, fontWeight: '600', color: colors.text },
-  subtitulo: { fontSize: 17, fontWeight: '700', color: colors.text, marginTop: 6 },
-  ayuda: { fontSize: 13, color: colors.textMuted },
-  parada: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    backgroundColor: colors.surface,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: 10,
-  },
-  orden: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    borderWidth: 3,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  ordenTexto: { fontSize: 12, fontWeight: '800' },
-  paradaNombre: { fontSize: 15, color: colors.text, fontWeight: '500', flexShrink: 1 },
-  selector: {
-    backgroundColor: colors.surface,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.primary,
-    padding: 12,
-    gap: 8,
-  },
-  buscar: {
-    height: 46,
-    borderRadius: 10,
-    backgroundColor: colors.background,
-    paddingHorizontal: 12,
-    fontSize: 15,
-    color: colors.text,
-  },
-  opcion: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 },
-  presionado: { opacity: 0.6 },
-});
+const crearEstilos = (colors: Colores) =>
+  StyleSheet.create({
+    trazado: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+      backgroundColor: colors.surface,
+      borderRadius: 12,
+      padding: 12,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    botonesTrazado: { gap: 8 },
+    contenido: { padding: 16, gap: 12, paddingBottom: 40 },
+    mapa: { height: 220, borderRadius: 16, overflow: 'hidden', backgroundColor: colors.border },
+    interruptor: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+      backgroundColor: colors.surface,
+      borderRadius: 12,
+      padding: 12,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    textos: { flex: 1, gap: 2 },
+    etiqueta: { fontSize: 14, fontWeight: '600', color: colors.text },
+    subtitulo: { fontSize: 17, fontWeight: '700', color: colors.text, marginTop: 6 },
+    ayuda: { fontSize: 13, color: colors.textMuted },
+    parada: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 10,
+      backgroundColor: colors.surface,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: colors.border,
+      padding: 10,
+    },
+    orden: {
+      width: 28,
+      height: 28,
+      borderRadius: 14,
+      borderWidth: 3,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    ordenTexto: { fontSize: 12, fontWeight: '800' },
+    paradaNombre: { fontSize: 15, color: colors.text, fontWeight: '500', flexShrink: 1 },
+    selector: {
+      backgroundColor: colors.surface,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: colors.primary,
+      padding: 12,
+      gap: 8,
+    },
+    buscar: {
+      height: 46,
+      borderRadius: 10,
+      backgroundColor: colors.background,
+      paddingHorizontal: 12,
+      fontSize: 15,
+      color: colors.text,
+    },
+    opcion: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 },
+    presionado: { opacity: 0.6 },
+  });

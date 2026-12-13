@@ -33,11 +33,28 @@ Funciona sin servicios de pago: se prueba con **Expo Go** y el backend local.
 
    Para comprobar la conexión, abre `http://TU_IP:3000/api/health` en el navegador del celular.
 
+### Versión web (para probar desde el PC)
+
+```bash
+npx expo start --web
+```
+
+Sirve para probar formularios, cuentas, turnos, la red y los avisos sin celular. En la web:
+
+- El mapa no se muestra (react-native-maps solo funciona en Android e iOS): en su lugar aparece
+  un aviso, y el resto de la pantalla funciona igual.
+- La app busca el backend en el mismo PC (`localhost:3000`), sin importar la IP del `.env`.
+- La sesión se guarda en el navegador, así que sobrevive a recargar la página.
+
+Si el servidor no responde en 15 segundos, cualquier acción muestra un mensaje con la dirección
+a la que intentó conectarse (en vez de quedarse cargando).
+
 ## Scripts
 
 | Comando                | Qué hace                                     |
 | ---------------------- | -------------------------------------------- |
 | `npm start`            | Arranca Expo                                 |
+| `npm run web`          | Arranca la versión web                       |
 | `npm run typecheck`    | Revisa los tipos de TypeScript               |
 | `npm run lint`         | Revisa el código con ESLint (reglas de Expo) |
 | `npm run format`       | Da formato a todos los archivos con Prettier |
@@ -121,7 +138,7 @@ Cuentas de ejemplo (`npm run db:reset` en el backend), todas con la contraseña 
   idioma, tema (claro, oscuro o automático), qué notificaciones recibir y si muestra su actividad
   reciente. Cada opción viene con una frase corta que la explica y solo se ofrecen los valores que
   soporta el backend (`GET /preferencias/opciones`). Los cambios se guardan al instante y el tema
-  se aplica de inmediato en la navegación y en las pantallas de cuenta, perfil y preferencias. Si
+  se aplica de inmediato en todas las pantallas (también al mapa, que se oscurece). Si
   el teléfono bloquea las notificaciones, la pantalla lo detecta y explica cómo habilitarlas en
   los ajustes del sistema. La privacidad parte con la actividad no compartida y el botón
   **Restablecer preferencias** vuelve a los valores seguros.
@@ -236,9 +253,7 @@ Frontend/
 
 ## Pendiente
 
-- El recorrido se dibuja con líneas rectas entre paraderos, no por las calles.
+- Un recorrido sin trazado por las calles se dibuja con líneas rectas entre paraderos (las
+  líneas de la red de Antofagasta sí lo tienen; el administrador lo genera en cada recorrido).
 - Los textos de la app están en español; el idioma elegido en ACC-06 se guarda en la cuenta para
   cuando se agreguen las traducciones.
-- El tema claro/oscuro se aplica a la navegación y a las pantallas de cuenta, perfil,
-  preferencias, historial y notificaciones; las demás pantallas de datos conservan la paleta clara
-  por ahora.

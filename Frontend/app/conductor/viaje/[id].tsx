@@ -27,7 +27,8 @@ import { useApi } from '../../../src/hooks/useApi';
 import { usePantallaMapa } from '../../../src/hooks/usePantallaMapa';
 import { useAlertasParada } from '../../../src/session/AlertasParada';
 import { useGpsConductor } from '../../../src/session/GpsConductor';
-import { colors } from '../../../src/theme/colors';
+import type { Colores } from '../../../src/theme/colors';
+import { useColores, useEstilos } from '../../../src/theme/useTema';
 import { horaLocal } from '../../../src/utils/fechas';
 import { caminoDelRecorrido, coordenadasMapa, partirCamino } from '../../../src/utils/recorrido';
 
@@ -40,6 +41,8 @@ const GRIS_RECORRIDO = '#9AA5B5';
 // próximo paradero, las paradas pendientes en orden y los botones grandes del viaje.
 // Llega con `?linea=`, `?recorrido=` y `?turno=` desde el turno.
 export default function ViajeEnRutaScreen() {
+  const colors = useColores();
+  const styles = useEstilos(crearEstilos);
   usePantallaMapa();
   const params = useLocalSearchParams<{
     id: string;
@@ -339,46 +342,47 @@ export default function ViajeEnRutaScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  pantalla: { flex: 1, backgroundColor: colors.background },
-  arriba: { position: 'absolute', left: 16 },
-  derecha: { position: 'absolute', right: 16 },
-  encabezado: { paddingHorizontal: 16, gap: 10, paddingBottom: 10 },
-  fila: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  hacia: { flex: 1, fontSize: 16, fontWeight: '700', color: colors.text },
-  siguiente: { backgroundColor: colors.background, borderRadius: 16, padding: 14, gap: 2 },
-  siguienteConParada: { backgroundColor: colors.accent },
-  etiqueta: { fontSize: 12, fontWeight: '800', letterSpacing: 0.5, color: colors.textMuted },
-  siguienteNombre: { fontSize: 24, fontWeight: '800', color: colors.text },
-  siguienteParada: { fontSize: 18, fontWeight: '800', color: colors.surface, marginTop: 4 },
-  textoClaro: { color: colors.surface },
-  contenido: { paddingHorizontal: 16, gap: 10 },
-  subtitulo: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: colors.textMuted,
-    letterSpacing: 0.5,
-    marginTop: 6,
-  },
-  dato: { color: colors.textMuted, fontSize: 14 },
-  parada: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    backgroundColor: colors.background,
-    borderRadius: 12,
-    padding: 12,
-  },
-  total: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: colors.accent,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  totalTexto: { color: colors.surface, fontSize: 18, fontWeight: '800' },
-  textos: { flex: 1, gap: 2 },
-  paradaNombre: { fontSize: 17, fontWeight: '700', color: colors.text },
-  acciones: { gap: 10, marginTop: 8 },
-});
+const crearEstilos = (colors: Colores) =>
+  StyleSheet.create({
+    pantalla: { flex: 1, backgroundColor: colors.background },
+    arriba: { position: 'absolute', left: 16 },
+    derecha: { position: 'absolute', right: 16 },
+    encabezado: { paddingHorizontal: 16, gap: 10, paddingBottom: 10 },
+    fila: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+    hacia: { flex: 1, fontSize: 16, fontWeight: '700', color: colors.text },
+    siguiente: { backgroundColor: colors.background, borderRadius: 16, padding: 14, gap: 2 },
+    siguienteConParada: { backgroundColor: colors.accent },
+    etiqueta: { fontSize: 12, fontWeight: '800', letterSpacing: 0.5, color: colors.textMuted },
+    siguienteNombre: { fontSize: 24, fontWeight: '800', color: colors.text },
+    siguienteParada: { fontSize: 18, fontWeight: '800', color: colors.surface, marginTop: 4 },
+    textoClaro: { color: colors.surface },
+    contenido: { paddingHorizontal: 16, gap: 10 },
+    subtitulo: {
+      fontSize: 12,
+      fontWeight: '700',
+      color: colors.textMuted,
+      letterSpacing: 0.5,
+      marginTop: 6,
+    },
+    dato: { color: colors.textMuted, fontSize: 14 },
+    parada: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+      backgroundColor: colors.background,
+      borderRadius: 12,
+      padding: 12,
+    },
+    total: {
+      width: 40,
+      height: 40,
+      borderRadius: 20,
+      backgroundColor: colors.accent,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    totalTexto: { color: colors.surface, fontSize: 18, fontWeight: '800' },
+    textos: { flex: 1, gap: 2 },
+    paradaNombre: { fontSize: 17, fontWeight: '700', color: colors.text },
+    acciones: { gap: 10, marginTop: 8 },
+  });

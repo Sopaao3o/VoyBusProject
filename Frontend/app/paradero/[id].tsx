@@ -20,7 +20,8 @@ import { useApi } from '../../src/hooks/useApi';
 import { useEnVivo } from '../../src/hooks/useEnVivo';
 import { useFavoritos } from '../../src/hooks/useFavoritos';
 import { usePantallaMapa } from '../../src/hooks/usePantallaMapa';
-import { colors } from '../../src/theme/colors';
+import type { Colores } from '../../src/theme/colors';
+import { useColores, useEstilos } from '../../src/theme/useTema';
 import { textoDistancia, textoHace, textoParaderosAntes } from '../../src/utils/textos';
 
 const ALTURAS = [0.45, 0.88];
@@ -28,6 +29,8 @@ const ALTURAS = [0.45, 0.88];
 // RED-02: un paradero. El mapa muestra dónde está y el panel, las líneas que pasan por él
 // y en qué sentidos. Los pasajeros registrados pueden guardarlo como favorito.
 export default function ParaderoScreen() {
+  const colors = useColores();
+  const styles = useEstilos(crearEstilos);
   usePantallaMapa();
   const { id } = useLocalSearchParams<{ id: string }>();
   const paraderoId = Number(id);
@@ -235,55 +238,56 @@ export default function ParaderoScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  pantalla: { flex: 1, backgroundColor: colors.background },
-  arriba: { position: 'absolute', left: 16 },
-  encabezado: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    paddingHorizontal: 16,
-    paddingBottom: 12,
-  },
-  textos: { flex: 1, gap: 2 },
-  nombre: { fontSize: 21, fontWeight: '700', color: colors.text },
-  dato: { color: colors.textMuted, fontSize: 14 },
-  estrella: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    borderWidth: 1,
-    borderColor: colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  estrellaActiva: { backgroundColor: colors.primary, borderColor: colors.primary },
-  contenido: { paddingHorizontal: 16, paddingBottom: 16, gap: 12 },
-  subtitulo: { fontSize: 13, fontWeight: '700', color: colors.textMuted, marginTop: 4 },
-  proxima: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    backgroundColor: colors.background,
-    borderRadius: 14,
-    padding: 12,
-  },
-  atrasada: { color: colors.warning, fontWeight: '600' },
-  linea: { backgroundColor: colors.background, borderRadius: 14, padding: 12, gap: 10 },
-  fila: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  lineaNombre: { flex: 1, fontSize: 16, color: colors.text, fontWeight: '600' },
-  sentidos: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
-  sentido: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    height: 40,
-    paddingHorizontal: 14,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: colors.primary,
-    backgroundColor: colors.surface,
-  },
-  presionado: { opacity: 0.6 },
-  sentidoTexto: { color: colors.primary, fontWeight: '600', fontSize: 14 },
-});
+const crearEstilos = (colors: Colores) =>
+  StyleSheet.create({
+    pantalla: { flex: 1, backgroundColor: colors.background },
+    arriba: { position: 'absolute', left: 16 },
+    encabezado: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+      paddingHorizontal: 16,
+      paddingBottom: 12,
+    },
+    textos: { flex: 1, gap: 2 },
+    nombre: { fontSize: 21, fontWeight: '700', color: colors.text },
+    dato: { color: colors.textMuted, fontSize: 14 },
+    estrella: {
+      width: 48,
+      height: 48,
+      borderRadius: 24,
+      borderWidth: 1,
+      borderColor: colors.border,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    estrellaActiva: { backgroundColor: colors.primary, borderColor: colors.primary },
+    contenido: { paddingHorizontal: 16, paddingBottom: 16, gap: 12 },
+    subtitulo: { fontSize: 13, fontWeight: '700', color: colors.textMuted, marginTop: 4 },
+    proxima: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+      backgroundColor: colors.background,
+      borderRadius: 14,
+      padding: 12,
+    },
+    atrasada: { color: colors.warning, fontWeight: '600' },
+    linea: { backgroundColor: colors.background, borderRadius: 14, padding: 12, gap: 10 },
+    fila: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+    lineaNombre: { flex: 1, fontSize: 16, color: colors.text, fontWeight: '600' },
+    sentidos: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
+    sentido: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+      height: 40,
+      paddingHorizontal: 14,
+      borderRadius: 20,
+      borderWidth: 1,
+      borderColor: colors.primary,
+      backgroundColor: colors.surface,
+    },
+    presionado: { opacity: 0.6 },
+    sentidoTexto: { color: colors.primary, fontWeight: '600', fontSize: 14 },
+  });

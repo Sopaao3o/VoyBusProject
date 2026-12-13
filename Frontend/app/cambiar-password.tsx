@@ -8,10 +8,12 @@ import { CajaError } from '../src/components/Estados';
 import { Boton, CampoPassword } from '../src/components/Formulario';
 import { ReglasPassword } from '../src/components/ReglasPassword';
 import { useUsuario } from '../src/session/UsuarioContext';
-import { colors } from '../src/theme/colors';
+import type { Colores } from '../src/theme/colors';
+import { useEstilos } from '../src/theme/useTema';
 
 // ACC-04: cambiar la contraseña desde la cuenta, confirmando con la contraseña actual.
 export default function CambiarPasswordScreen() {
+  const styles = useEstilos(crearEstilos);
   const router = useRouter();
   const { renovarToken } = useUsuario();
   const [actual, setActual] = useState('');
@@ -82,7 +84,8 @@ export default function CambiarPasswordScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  contenido: { padding: 16, gap: 14, paddingBottom: 40 },
-  ayuda: { fontSize: 14, color: colors.textMuted },
-});
+const crearEstilos = (colors: Colores) =>
+  StyleSheet.create({
+    contenido: { padding: 16, gap: 14, paddingBottom: 40 },
+    ayuda: { fontSize: 14, color: colors.textMuted },
+  });

@@ -3,11 +3,13 @@ import { Alert, StyleSheet, Text, View } from 'react-native';
 
 import { actualizarMargen, obtenerConfiguracion } from '../api/admin';
 import { textoDeError } from '../api/client';
-import { colors } from '../theme/colors';
+import type { Colores } from '../theme/colors';
+import { useEstilos } from '../theme/useTema';
 import { Boton, Campo } from './Formulario';
 
 /** ADM-03: margen de tolerancia por defecto (los turnos nuevos lo copian y lo conservan). */
 export function MargenConfig() {
+  const styles = useEstilos(crearEstilos);
   const [texto, setTexto] = useState('');
   const [guardando, setGuardando] = useState(false);
 
@@ -54,14 +56,15 @@ export function MargenConfig() {
   );
 }
 
-const styles = StyleSheet.create({
-  tarjeta: {
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderWidth: 1,
-    borderRadius: 12,
-    padding: 14,
-    gap: 10,
-  },
-  titulo: { fontSize: 16, fontWeight: '700', color: colors.text },
-});
+const crearEstilos = (colors: Colores) =>
+  StyleSheet.create({
+    tarjeta: {
+      backgroundColor: colors.surface,
+      borderColor: colors.border,
+      borderWidth: 1,
+      borderRadius: 12,
+      padding: 14,
+      gap: 10,
+    },
+    titulo: { fontSize: 16, fontWeight: '700', color: colors.text },
+  });

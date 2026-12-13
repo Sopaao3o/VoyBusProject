@@ -5,7 +5,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAlertasParada } from '../session/AlertasParada';
 import { useGpsConductor } from '../session/GpsConductor';
-import { colors } from '../theme/colors';
+import type { Colores } from '../theme/colors';
+import { useColores, useEstilos } from '../theme/useTema';
 
 /**
  * VEH-02: franja que aparece arriba de cualquier pantalla del conductor cuando hay
@@ -13,6 +14,8 @@ import { colors } from '../theme/colors';
  * se va sola, o al tocarla se abren las solicitudes del viaje.
  */
 export function AvisoParada() {
+  const colors = useColores();
+  const styles = useEstilos(crearEstilos);
   const { aviso, cerrarAviso } = useAlertasParada();
   const { viajeId } = useGpsConductor();
   const router = useRouter();
@@ -57,22 +60,23 @@ export function AvisoParada() {
   );
 }
 
-const styles = StyleSheet.create({
-  contenedor: { position: 'absolute', left: 12, right: 12, zIndex: 100 },
-  franja: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    backgroundColor: colors.accent,
-    borderRadius: 16,
-    padding: 14,
-    elevation: 12,
-    shadowColor: '#000',
-    shadowOpacity: 0.25,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 4 },
-  },
-  textos: { flex: 1, gap: 2 },
-  titulo: { color: colors.surface, fontSize: 18, fontWeight: '800' },
-  detalle: { color: colors.surface, fontSize: 14 },
-});
+const crearEstilos = (colors: Colores) =>
+  StyleSheet.create({
+    contenedor: { position: 'absolute', left: 12, right: 12, zIndex: 100 },
+    franja: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+      backgroundColor: colors.accent,
+      borderRadius: 16,
+      padding: 14,
+      elevation: 12,
+      shadowColor: '#000',
+      shadowOpacity: 0.25,
+      shadowRadius: 10,
+      shadowOffset: { width: 0, height: 4 },
+    },
+    textos: { flex: 1, gap: 2 },
+    titulo: { color: colors.surface, fontSize: 18, fontWeight: '800' },
+    detalle: { color: colors.surface, fontSize: 14 },
+  });

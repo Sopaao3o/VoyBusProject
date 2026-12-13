@@ -25,7 +25,8 @@ import { TarjetaIncidencia } from '../../src/components/TarjetaIncidencia';
 import { useApi } from '../../src/hooks/useApi';
 import { useRetraso } from '../../src/hooks/useBusqueda';
 import { useUsuario } from '../../src/session/UsuarioContext';
-import { colors } from '../../src/theme/colors';
+import type { Colores } from '../../src/theme/colors';
+import { useColores, useEstilos } from '../../src/theme/useTema';
 import { ETIQUETA_ESTADO_VEHICULO } from '../../src/utils/textos';
 
 type Vista = 'conductores' | 'vehiculos' | 'incidencias';
@@ -59,6 +60,7 @@ const BUSCAR: Record<'conductores' | 'vehiculos', string> = {
 };
 
 function Estado({ texto, tono }: { texto: string; tono: Tono }) {
+  const styles = useEstilos(crearEstilos);
   return (
     <Text
       style={[
@@ -82,6 +84,8 @@ function textoIncidencias(total: number) {
 // que informaron los conductores. Desde una tarjeta se entra a editar, habilitar o revisar el
 // historial de estados del vehículo.
 export default function FlotaScreen() {
+  const colors = useColores();
+  const styles = useEstilos(crearEstilos);
   const router = useRouter();
   const { usuario } = useUsuario();
   const [vista, setVista] = useState<Vista>('conductores');
@@ -373,72 +377,73 @@ export default function FlotaScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  pantalla: { flex: 1, backgroundColor: colors.background },
-  cabecera: { padding: 16, paddingBottom: 8, gap: 12 },
-  vistas: {
-    flexDirection: 'row',
-    backgroundColor: colors.surface,
-    borderRadius: 12,
-    padding: 4,
-    gap: 4,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  vista: { flex: 1, paddingVertical: 9, borderRadius: 9, alignItems: 'center' },
-  vistaActiva: { backgroundColor: colors.primary },
-  vistaTexto: { fontSize: 14, fontWeight: '600', color: colors.text },
-  vistaTextoActivo: { color: colors.surface },
-  buscador: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    height: 46,
-    paddingHorizontal: 12,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-  },
-  input: { flex: 1, fontSize: 16, color: colors.text, paddingVertical: 0 },
-  filtros: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  filtro: {
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  filtroActivo: { backgroundColor: colors.primary, borderColor: colors.primary },
-  filtroTexto: { fontSize: 13, fontWeight: '600', color: colors.text },
-  filtroTextoActivo: { color: colors.surface },
-  lista: { paddingHorizontal: 16, paddingBottom: 24, gap: 8 },
-  tarjeta: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    backgroundColor: colors.surface,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: 12,
-  },
-  presionada: { opacity: 0.6 },
-  incidencia: { gap: 6 },
-  textos: { flex: 1, gap: 2 },
-  titulo: { fontSize: 16, fontWeight: '700', color: colors.text },
-  dato: { fontSize: 13, color: colors.textMuted },
-  estados: { alignItems: 'flex-end', gap: 4 },
-  estado: {
-    fontSize: 11,
-    fontWeight: '700',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 8,
-    overflow: 'hidden',
-  },
-  estadoOk: { backgroundColor: '#E3F4EA', color: '#1F7A45' },
-  estadoAlerta: { backgroundColor: colors.warningBg, color: colors.warning },
-  estadoNeutro: { backgroundColor: colors.surfaceAlt, color: colors.textMuted },
-  verVehiculo: { fontSize: 13, fontWeight: '600', color: colors.primary },
-});
+const crearEstilos = (colors: Colores) =>
+  StyleSheet.create({
+    pantalla: { flex: 1, backgroundColor: colors.background },
+    cabecera: { padding: 16, paddingBottom: 8, gap: 12 },
+    vistas: {
+      flexDirection: 'row',
+      backgroundColor: colors.surface,
+      borderRadius: 12,
+      padding: 4,
+      gap: 4,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    vista: { flex: 1, paddingVertical: 9, borderRadius: 9, alignItems: 'center' },
+    vistaActiva: { backgroundColor: colors.primary },
+    vistaTexto: { fontSize: 14, fontWeight: '600', color: colors.text },
+    vistaTextoActivo: { color: colors.surface },
+    buscador: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 10,
+      height: 46,
+      paddingHorizontal: 12,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: colors.border,
+      backgroundColor: colors.surface,
+    },
+    input: { flex: 1, fontSize: 16, color: colors.text, paddingVertical: 0 },
+    filtros: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+    filtro: {
+      paddingHorizontal: 12,
+      paddingVertical: 7,
+      borderRadius: 16,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    filtroActivo: { backgroundColor: colors.primary, borderColor: colors.primary },
+    filtroTexto: { fontSize: 13, fontWeight: '600', color: colors.text },
+    filtroTextoActivo: { color: colors.surface },
+    lista: { paddingHorizontal: 16, paddingBottom: 24, gap: 8 },
+    tarjeta: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+      backgroundColor: colors.surface,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: colors.border,
+      padding: 12,
+    },
+    presionada: { opacity: 0.6 },
+    incidencia: { gap: 6 },
+    textos: { flex: 1, gap: 2 },
+    titulo: { fontSize: 16, fontWeight: '700', color: colors.text },
+    dato: { fontSize: 13, color: colors.textMuted },
+    estados: { alignItems: 'flex-end', gap: 4 },
+    estado: {
+      fontSize: 11,
+      fontWeight: '700',
+      paddingHorizontal: 8,
+      paddingVertical: 4,
+      borderRadius: 8,
+      overflow: 'hidden',
+    },
+    estadoOk: { backgroundColor: colors.exitoBg, color: colors.exito },
+    estadoAlerta: { backgroundColor: colors.warningBg, color: colors.warning },
+    estadoNeutro: { backgroundColor: colors.surfaceAlt, color: colors.textMuted },
+    verVehiculo: { fontSize: 13, fontWeight: '600', color: colors.primary },
+  });

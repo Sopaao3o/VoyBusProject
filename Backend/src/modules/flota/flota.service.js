@@ -36,7 +36,7 @@ const ATRIBUTOS_CONDUCTOR = [
  * @param {{ ahora?: () => Date }} [opciones] `ahora` permite controlar el reloj en las pruebas
  */
 function createFlotaService(models, { ahora = () => new Date() } = {}) {
-  const { sequelize, Usuario, Vehiculo, Incidencia, HistorialEstadoVehiculo } = models;
+  const { sequelize, Usuario, Vehiculo, Incidencia, HistorialEstadoVehiculo, Turno } = models;
   const ahoraISO = () => ahora().toISOString();
 
   const presentarConductor = (c) => ({
@@ -281,6 +281,20 @@ function createFlotaService(models, { ahora = () => new Date() } = {}) {
     async habilitarConductor(id, habilitado) {
       return sequelize.transaction(async (transaction) => {
         const conductor = await conductorConId(id, transaction);
+        // Deshabilitado pierde el acceso: no podría cerrar su turno ni su viaje, que quedarían
+        // abiertos para siempre (y bloquearían cambios en la red). Se espera a que termine.
+        if (!habilitado) {
+          const enCurso = await Turno.count({
+            where: { conductor_id: id, estado: 'en_curso' },
+            transaction,
+          });
+          if (enCurso > 0) {
+            throw conflict(
+              'El conductor tiene un turno en curso: podrás deshabilitarlo cuando lo termine.',
+              { code: 'TURNO_EN_CURSO' },
+            );
+          }
+        }
         const estado = habilitado ? 'habilitado' : 'deshabilitado';
         if (conductor.estado !== estado) await conductor.update({ estado }, { transaction });
         return presentarConductor(conductor);

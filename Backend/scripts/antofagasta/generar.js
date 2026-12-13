@@ -6,15 +6,29 @@
 // Uso, desde la carpeta Backend:
 //   npm run catalogo:antofagasta                  (descarga las calles una vez y las guarda)
 //   npm run catalogo:antofagasta -- --descargar   (vuelve a descargar las calles)
+//   npm run catalogo:antofagasta -- --depurar     (solo limpia el catálogo ya generado)
 //
 // Escribe src/database/seeders/antofagasta.json (lo carga `npm run db:reset`) y
 // data/antofagasta-vista-previa.geojson (para revisarlo en https://geojson.io).
 const path = require('node:path');
-const { generarYGuardar, RUTAS } = require('../../src/modules/red/antofagasta/catalogo');
+const {
+  generarYGuardar,
+  depurarGuardado,
+  RUTAS,
+} = require('../../src/modules/red/antofagasta/catalogo');
 
 const RAIZ = path.join(__dirname, '..', '..');
 
 async function main() {
+  if (process.argv.includes('--depurar')) {
+    // Solo limpia el catálogo ya generado (rodeos y nombres de terminales), sin internet.
+    const { catalogo, cambios, avisos } = depurarGuardado();
+    for (const c of cambios) console.log(`  ${c}`);
+    if (cambios.length === 0) console.log('  No había nada que depurar.');
+    console.log(`\n${catalogo.lineas.length} líneas y ${catalogo.paraderos.length} paraderos.`);
+    for (const a of avisos) console.log(`  - ${a}`);
+    return;
+  }
   const { catalogo, avisos } = await generarYGuardar({
     descargar: process.argv.includes('--descargar'),
     informar: (t) => console.log(`  ${t}`),

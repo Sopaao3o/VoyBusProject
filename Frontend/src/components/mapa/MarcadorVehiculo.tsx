@@ -3,13 +3,14 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Marker } from 'react-native-maps';
 
 import type { VehiculoCirculacion } from '../../api/tipos';
-import { colors } from '../../theme/colors';
+import type { Colores } from '../../theme/colors';
+import { useColores, useEstilos } from '../../theme/useTema';
 
 /** Si el fondo de la línea es claro, el texto va oscuro (para que se lea). */
 function textoSobre(fondo: string) {
   const hex = fondo.replace('#', '');
   const [r, g, b] = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16));
-  return 0.299 * r + 0.587 * g + 0.114 * b > 140 ? colors.onSecondary : colors.surface;
+  return 0.299 * r + 0.587 * g + 0.114 * b > 140 ? '#0F2A4A' : '#FFFFFF';
 }
 
 /** Lo que hace falta para dibujar una micro (una VehiculoCirculacion sirve tal cual). */
@@ -32,12 +33,15 @@ interface Props {
 export function MarcadorVehiculo(props: Props) {
   const { vehiculo, seleccionado } = props;
   // Si cambia cómo se ve, se vuelve a montar el marcador para que el mapa lo redibuje.
-  const clave = `${vehiculo.viaje_id}-${vehiculo.linea.color}-${vehiculo.ubicacion_atrasada}-${seleccionado}`;
+  const fondo = useColores().surface; // también se redibuja al cambiar de tema
+  const clave = `${vehiculo.viaje_id}-${vehiculo.linea.color}-${vehiculo.ubicacion_atrasada}-${seleccionado}-${fondo}`;
   if (!vehiculo.ultima_ubicacion) return null;
   return <Marcador key={clave} {...props} />;
 }
 
 function Marcador({ vehiculo, seleccionado, onPress }: Props) {
+  const colors = useColores();
+  const styles = useEstilos(crearEstilos);
   // Android dibuja la vista como una imagen: se actualiza un momento y luego se congela.
   const [dibujando, setDibujando] = useState(true);
   useEffect(() => {
@@ -75,15 +79,16 @@ function Marcador({ vehiculo, seleccionado, onPress }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  pastilla: {
-    paddingHorizontal: 9,
-    paddingVertical: 4,
-    borderRadius: 14,
-    borderWidth: 2,
-    borderColor: colors.surface,
-  },
-  atrasada: { borderStyle: 'dashed', borderColor: colors.textMuted },
-  seleccionada: { borderColor: colors.text, borderWidth: 3, transform: [{ scale: 1.15 }] },
-  texto: { fontSize: 13, fontWeight: '800' },
-});
+const crearEstilos = (colors: Colores) =>
+  StyleSheet.create({
+    pastilla: {
+      paddingHorizontal: 9,
+      paddingVertical: 4,
+      borderRadius: 14,
+      borderWidth: 2,
+      borderColor: colors.surface,
+    },
+    atrasada: { borderStyle: 'dashed', borderColor: colors.textMuted },
+    seleccionada: { borderColor: colors.text, borderWidth: 3, transform: [{ scale: 1.15 }] },
+    texto: { fontSize: 13, fontWeight: '800' },
+  });
