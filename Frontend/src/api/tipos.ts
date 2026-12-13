@@ -1023,3 +1023,133 @@ export interface FiltrosNotificacionesConductor {
   leida?: boolean;
   tipo?: TipoAvisoConductor;
 }
+
+// ───── NTF-03: notificaciones al administrador ─────
+
+export type TipoAvisoAdministrador =
+  | 'turno_no_iniciado'
+  | 'incidencia_reportada'
+  | 'vehiculo_fuera_de_servicio'
+  | 'viaje_sin_ubicacion';
+
+/** Conductor o responsable que aparece en un aviso del administrador. */
+export interface PersonaAvisoAdmin {
+  id: number;
+  nombre: string;
+}
+
+/** Vehículo relacionado con un aviso del administrador. */
+export interface VehiculoAvisoAdmin {
+  id: number;
+  identificador: string;
+  patente: string;
+  capacidad: number;
+  estado_operativo: EstadoVehiculo;
+  habilitado: boolean;
+}
+
+/** Viaje de un turno, con la línea y el sentido para poder consultarlo. */
+export interface ViajeDeTurnoAvisoAdmin {
+  id: number;
+  orden_en_turno: number;
+  estado: string;
+  recorrido_id: number;
+  linea_id: number | null;
+  linea_codigo: string | null;
+  linea_nombre: string | null;
+  sentido: Sentido | null;
+  inicio_planificado: string;
+  termino_planificado: string;
+  inicio_real: string | null;
+  termino_real: string | null;
+}
+
+/** Turno relacionado con un aviso del administrador. */
+export interface TurnoAvisoAdmin {
+  id: number;
+  estado: EstadoTurno;
+  inicio_planificado: string;
+  termino_planificado: string;
+  inicio_real: string | null;
+  termino_real: string | null;
+  margen_tolerancia_min: number;
+  conductor: PersonaAvisoAdmin | null;
+  vehiculo: VehiculoAvisoAdmin | null;
+  viajes: ViajeDeTurnoAvisoAdmin[];
+}
+
+/** Viaje en curso de un aviso de falta de actualización de ubicación. */
+export interface ViajeAvisoAdmin {
+  id: number;
+  estado: string;
+  turno_id: number;
+  recorrido_id: number;
+  linea: Pick<Linea, 'id' | 'codigo' | 'nombre' | 'color'> | null;
+  recorrido: { id: number; sentido: Sentido } | null;
+  inicio_planificado: string;
+  termino_planificado: string;
+  inicio_real: string | null;
+  termino_real: string | null;
+  conductor: PersonaAvisoAdmin | null;
+  vehiculo: VehiculoAvisoAdmin | null;
+}
+
+/** Incidencia informada por un conductor que originó un aviso del administrador. */
+export interface IncidenciaAvisoAdmin {
+  id: number;
+  tipo: 'vehiculo' | 'recorrido';
+  descripcion: string;
+  fecha: string;
+  turno_id: number | null;
+  vehiculo_id: number;
+  conductor: PersonaAvisoAdmin | null;
+  vehiculo: VehiculoAvisoAdmin | null;
+}
+
+/** Cambio de estado operativo de un vehículo que originó un aviso del administrador. */
+export interface CambioEstadoVehiculoAvisoAdmin {
+  id: number;
+  estado_anterior: string;
+  estado_nuevo: string;
+  motivo: string | null;
+  fecha: string;
+  vehiculo: VehiculoAvisoAdmin | null;
+  responsable: PersonaAvisoAdmin | null;
+}
+
+/**
+ * NTF-03: aviso dentro de la app para el administrador. Incluye el motivo, la fecha y la
+ * información relacionada (turno, viaje, incidencia o vehículo) para poder revisarla al abrirlo.
+ */
+export interface NotificacionAdministrador {
+  id: number;
+  tipo: TipoAvisoAdministrador;
+  mensaje: string;
+  creada_en: string;
+  leida: boolean;
+  turno_id: number | null;
+  vehiculo_id: number | null;
+  viaje_id: number | null;
+  incidencia_id: number | null;
+  historial_estado_vehiculo_id: number | null;
+  conductor: PersonaAvisoAdmin | null;
+  vehiculo: VehiculoAvisoAdmin | null;
+  turno: TurnoAvisoAdmin | null;
+  viaje: ViajeAvisoAdmin | null;
+  incidencia: IncidenciaAvisoAdmin | null;
+  cambio_estado_vehiculo: CambioEstadoVehiculoAvisoAdmin | null;
+  relacionado: { tipo: 'incidencia' | 'vehiculo' | 'viaje' | 'turno'; id: number } | null;
+}
+
+/** Respuesta de GET /admin/notificaciones: la lista y el total de avisos sin leer. */
+export interface ListaNotificacionesAdministrador {
+  notificaciones: NotificacionAdministrador[];
+  total: number;
+  no_leidas: number;
+}
+
+export interface FiltrosNotificacionesAdministrador {
+  /** true = leídas, false = sin leer. Omitido = todas. */
+  leida?: boolean;
+  tipo?: TipoAvisoAdministrador;
+}

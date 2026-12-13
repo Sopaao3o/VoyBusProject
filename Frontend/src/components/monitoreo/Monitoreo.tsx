@@ -24,6 +24,7 @@ import { horaConSegundos, TextoActualizacion } from '../mapa/FichaVehiculo';
 import { Mapa } from '../mapa/Mapa';
 import { MarcadorVehiculo } from '../mapa/MarcadorVehiculo';
 import { PanelInferior } from '../mapa/PanelInferior';
+import { CampanaAvisosAdmin } from '../notificaciones/CampanaAvisosAdmin';
 
 const ALTURAS = [170, 0.45, 0.88];
 
@@ -159,6 +160,7 @@ export function Monitoreo() {
 
       <View style={[styles.arriba, { top: insets.top + 12 }]}>
         <BotonFlotante icono="person" etiqueta="Tu cuenta" onPress={() => router.push('/cuenta')} />
+        <CampanaAvisosAdmin />
         {resumen && (
           <View style={styles.resumen} accessibilityRole="summary">
             <Text style={styles.resumenTexto}>{resumen.en_circulacion} en ruta</Text>

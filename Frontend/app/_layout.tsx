@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 
 import { AvisoParada } from '../src/components/AvisoParada';
 import { AlertasParadaProvider } from '../src/session/AlertasParada';
+import { AvisosAdministradorProvider } from '../src/session/AvisosAdministrador';
 import { AvisosConductorProvider } from '../src/session/AvisosConductor';
 import { GpsConductorProvider } from '../src/session/GpsConductor';
 import { PreferenciasProvider, usePreferencias } from '../src/session/PreferenciasContext';
@@ -27,7 +28,7 @@ const PANTALLAS_PRIVADAS = [
   'viajar',
   'admin',
 ];
-const PESTANAS_PRIVADAS = ['turnos', 'flota', 'mis-turnos', 'red', 'avisos'];
+const PESTANAS_PRIVADAS = ['turnos', 'flota', 'mis-turnos', 'red', 'avisos', 'avisos-admin'];
 
 function Navegacion() {
   const router = useRouter();
@@ -78,6 +79,7 @@ function Navegacion() {
         <Stack.Screen name="notificaciones/index" options={{ title: 'Notificaciones' }} />
         <Stack.Screen name="notificaciones/[id]" options={{ title: 'Detalle del aviso' }} />
         <Stack.Screen name="avisos/[id]" options={{ title: 'Detalle del aviso' }} />
+        <Stack.Screen name="admin/avisos/[id]" options={{ title: 'Detalle del aviso' }} />
         {/* Pantallas con mapa: sin barra superior, con botón flotante para volver. */}
         <Stack.Screen name="linea/[id]" options={{ title: 'Línea', headerShown: false }} />
         <Stack.Screen name="paradero/[id]" options={{ title: 'Paradero', headerShown: false }} />
@@ -106,8 +108,10 @@ export default function RootLayout() {
         <GpsConductorProvider>
           <AlertasParadaProvider>
             <AvisosConductorProvider>
-              <StatusBar style="light" />
-              <Navegacion />
+              <AvisosAdministradorProvider>
+                <StatusBar style="light" />
+                <Navegacion />
+              </AvisosAdministradorProvider>
             </AvisosConductorProvider>
           </AlertasParadaProvider>
         </GpsConductorProvider>

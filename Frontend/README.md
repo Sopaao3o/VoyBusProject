@@ -143,6 +143,17 @@ Cuentas de ejemplo (`npm run db:reset` en el backend), todas con la contraseña 
   solo se avisa otra vez si el problema se recupera y vuelve a ocurrir. Las alertas de parada
   (VEH-02) siguen funcionando igual y son independientes de esta bandeja. El mapa y la pestaña
   revisan los avisos sin leer cada 30 segundos; al abrir un aviso se marca como leído.
+- **Notificaciones al administrador (NTF-03):** el administrador tiene la pestaña **Avisos** y una
+  campana en el monitoreo con la cantidad de avisos pendientes. Recibe avisos cuando un turno no
+  se inicia dentro del horario y la tolerancia, un conductor informa una nueva incidencia, un
+  vehículo es reportado fuera de servicio o un viaje en curso deja de actualizar su ubicación. Cada
+  aviso muestra el motivo, la fecha y hora, y el conductor o vehículo relacionado. El detalle abre
+  el registro correspondiente: el turno o el vehículo (la incidencia se revisa en el vehículo y la
+  falta de ubicación en el turno del viaje). Marcar un aviso como leído no resuelve la situación ni
+  cambia el estado del turno, del vehículo o de la incidencia; mientras la situación continúe no se
+  duplican avisos. La falta de ubicación se presenta como un problema de actualización de la señal,
+  no como incumplimiento del conductor. La bandeja y la pestaña revisan los avisos sin leer cada 30
+  segundos; al abrir un aviso se marca como leído.
 - **Historial personal (ACC-07):** desde **Tu cuenta**, el pasajero registrado revisa sus viajes
   vinculados y las solicitudes de parada, del más reciente al más antiguo. Cada registro muestra
   fecha, línea, recorrido, paradero solicitado y el estado final de la solicitud con su motivo de
@@ -157,7 +168,7 @@ Cuentas de ejemplo (`npm run db:reset` en el backend), todas con la contraseña 
 Frontend/
 ├── app/                        # pantallas (Expo Router: cada archivo es una ruta)
 │   ├── _layout.tsx             # navegación principal y sesión
-│   ├── (tabs)/                 # mapa de inicio y pestañas de trabajo: turnos, flota, mis-turnos, avisos
+│   ├── (tabs)/                 # mapa de inicio y pestañas de trabajo: turnos, flota, avisos del administrador, mis-turnos y avisos del conductor
 │   ├── cuenta.tsx              # ACC-03: tu cuenta, seguridad y cierre de sesión
 │   ├── terminos.tsx            # ACC-01: términos de uso y política de privacidad (borrador)
 │   ├── viajar.tsx              # VIA-01: subir a una micro (QR o código)
@@ -177,7 +188,7 @@ Frontend/
 │   ├── linea/[id].tsx          # RED-01: recorrido de la línea dibujado en el mapa
 │   ├── paradero/[id].tsx       # RED-02: paradero en el mapa con sus líneas
 │   ├── turno/                  # ADM-03: detalle y formulario de turnos
-│   ├── admin/                  # ADM-01/ADM-02: líneas, recorridos, paraderos y conductores
+│   ├── admin/                  # ADM-01/ADM-02: líneas, recorridos, paraderos y conductores; NTF-03: detalle del aviso
 │   ├── conductor/              # VEH-03: turno del conductor y solicitudes de parada
 │   ├── vehiculo/[id].tsx       # ADM-02/VEH-03: vehículo, estado, QR, historial e incidencias
 │   └── viaje/[id].tsx          # VIA-02: elegir destino y solicitar parada
@@ -188,8 +199,8 @@ Frontend/
 │   │   ├── perfil/             # avatar y filas de favoritos (ACC-05)
 │   │   ├── preferencias/       # opciones e interruptores de ACC-06
 │   │   ├── historial/          # tarjeta del viaje y solicitudes de ACC-07
-│   │   └── notificaciones/     # campana con insignia y tarjeta de aviso (NTF-01 y NTF-02)
-│   ├── session/                # sesión (UsuarioContext), preferencias y tema (ACC-06), GPS (GpsConductor) y avisos del conductor (NTF-02)
+│   │   └── notificaciones/     # campana con insignia y tarjeta de aviso (NTF-01, NTF-02 y NTF-03)
+│   ├── session/                # sesión (UsuarioContext), preferencias y tema (ACC-06), GPS (GpsConductor) y avisos del conductor (NTF-02) y del administrador (NTF-03)
 │   ├── hooks/                  # useApi, useBusqueda, useFavoritos, useMiUbicacion, usePantallaMapa...
 │   ├── theme/colors.ts         # paletas clara y oscura de VoyBus
 │   └── utils/                  # fechas, textos y cálculos sobre el recorrido
@@ -198,29 +209,30 @@ Frontend/
 
 ## Requisitos cubiertos
 
-| Requisito | Pantallas                                                                                                                                                    |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| ACC-01    | Crear cuenta con correo, teléfono o Google; verificar código, invitado y verificación en dos pasos                                                           |
-| ACC-02    | Iniciar sesión con correo, teléfono o Google, con código 2FA si la cuenta lo tiene                                                                           |
-| ACC-03    | Tu cuenta: cerrar sesión                                                                                                                                     |
-| ACC-04    | Recuperar la contraseña y cambiarla desde la cuenta                                                                                                          |
-| ACC-05    | Configurar perfil: nombre, alias, foto con vista previa, correo verificado y favoritos (líneas y paraderos)                                                  |
-| ACC-06    | Preferencias de cuenta: idioma, tema claro/oscuro/automático, notificaciones por tipo y privacidad, con cambios inmediatos y permiso del teléfono            |
-| ACC-07    | Historial personal: viajes vinculados y solicitudes de parada, filtros por fecha o línea y detalle del viaje, siempre como parada solicitada                 |
-| RED-01    | Mapa de inicio (lista de líneas) y detalle con el recorrido en el mapa, sentido, días y horarios                                                             |
-| RED-02    | Paraderos en el mapa y en el panel (con favoritos); detalle: líneas, sentidos y favorito                                                                     |
-| VIA-01    | Subir a una micro: escanear el QR o escribir el código, confirmar y bajarse                                                                                  |
-| VIA-02    | Mi viaje: elegir destino (nombre, código y orden) y solicitar parada                                                                                         |
-| VEH-03    | Pestaña Mis turnos: iniciar/finalizar turno y viaje, estado, incidencias. Pestaña Flota (administrador): incidencias e historial de estados de cada vehículo |
-| RED-03    | Micros en vivo en el inicio, la línea (solo las de esa línea) y el paradero (las que se acercan)                                                             |
-| ADM-04    | Monitoreo del administrador: mapa con las micros y detalle de cada una                                                                                       |
-| VEH-02    | Aviso de parada al conductor (franja, vibración y sonido) y paradas pendientes en orden                                                                      |
-| VEH-01    | Turno del conductor: comparte el GPS durante el viaje y muestra señal, última hora y siguiente paradero                                                      |
-| ADM-01    | Pestaña Red: crear, editar y activar o desactivar líneas, recorridos y paraderos                                                                             |
-| ADM-02    | Pestaña Flota: registrar, editar y habilitar conductores y vehículos; estados con motivo e historial, QR e incidencias                                       |
-| ADM-03    | Pestaña Turnos: lista, creación, modificación y margen de tolerancia                                                                                         |
-| NTF-01    | Notificaciones del pasajero: campana con avisos sin leer, bandeja con filtro, detalle con fecha y hora, y consulta del viaje o la línea relacionada          |
-| NTF-02    | Notificaciones del conductor: pestaña Avisos, turno próximo, cambios de asignación con Antes/Ahora, incidencias, GPS/conexión y estado del vehículo          |
+| Requisito | Pantallas                                                                                                                                                                       |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ACC-01    | Crear cuenta con correo, teléfono o Google; verificar código, invitado y verificación en dos pasos                                                                              |
+| ACC-02    | Iniciar sesión con correo, teléfono o Google, con código 2FA si la cuenta lo tiene                                                                                              |
+| ACC-03    | Tu cuenta: cerrar sesión                                                                                                                                                        |
+| ACC-04    | Recuperar la contraseña y cambiarla desde la cuenta                                                                                                                             |
+| ACC-05    | Configurar perfil: nombre, alias, foto con vista previa, correo verificado y favoritos (líneas y paraderos)                                                                     |
+| ACC-06    | Preferencias de cuenta: idioma, tema claro/oscuro/automático, notificaciones por tipo y privacidad, con cambios inmediatos y permiso del teléfono                               |
+| ACC-07    | Historial personal: viajes vinculados y solicitudes de parada, filtros por fecha o línea y detalle del viaje, siempre como parada solicitada                                    |
+| RED-01    | Mapa de inicio (lista de líneas) y detalle con el recorrido en el mapa, sentido, días y horarios                                                                                |
+| RED-02    | Paraderos en el mapa y en el panel (con favoritos); detalle: líneas, sentidos y favorito                                                                                        |
+| VIA-01    | Subir a una micro: escanear el QR o escribir el código, confirmar y bajarse                                                                                                     |
+| VIA-02    | Mi viaje: elegir destino (nombre, código y orden) y solicitar parada                                                                                                            |
+| VEH-03    | Pestaña Mis turnos: iniciar/finalizar turno y viaje, estado, incidencias. Pestaña Flota (administrador): incidencias e historial de estados de cada vehículo                    |
+| RED-03    | Micros en vivo en el inicio, la línea (solo las de esa línea) y el paradero (las que se acercan)                                                                                |
+| ADM-04    | Monitoreo del administrador: mapa con las micros y detalle de cada una                                                                                                          |
+| VEH-02    | Aviso de parada al conductor (franja, vibración y sonido) y paradas pendientes en orden                                                                                         |
+| VEH-01    | Turno del conductor: comparte el GPS durante el viaje y muestra señal, última hora y siguiente paradero                                                                         |
+| ADM-01    | Pestaña Red: crear, editar y activar o desactivar líneas, recorridos y paraderos                                                                                                |
+| ADM-02    | Pestaña Flota: registrar, editar y habilitar conductores y vehículos; estados con motivo e historial, QR e incidencias                                                          |
+| ADM-03    | Pestaña Turnos: lista, creación, modificación y margen de tolerancia                                                                                                            |
+| NTF-01    | Notificaciones del pasajero: campana con avisos sin leer, bandeja con filtro, detalle con fecha y hora, y consulta del viaje o la línea relacionada                             |
+| NTF-02    | Notificaciones del conductor: pestaña Avisos, turno próximo, cambios de asignación con Antes/Ahora, incidencias, GPS/conexión y estado del vehículo                             |
+| NTF-03    | Notificaciones del administrador: pestaña Avisos, turno no iniciado, incidencias reportadas, vehículos fuera de servicio y viajes sin ubicación; detalle con acceso al registro |
 
 ## Pendiente
 
