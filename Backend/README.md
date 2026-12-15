@@ -25,7 +25,7 @@ Comprobar: <http://localhost:3000/api/health> y <http://localhost:3000/api/v1/li
 | `npm run db:migrar`            | Aplica las migraciones pendientes                              |
 | `npm run db:reset`             | Borra la base, aplica las migraciones y carga datos de ejemplo |
 | `npm run catalogo:antofagasta` | Genera el catálogo de líneas reales de Antofagasta             |
-| `npm test`                     | Ejecuta las pruebas automáticas (286)                          |
+| `npm test`                     | Ejecuta las pruebas automáticas (287)                          |
 | `npm run lint`                 | Revisa el código con ESLint                                    |
 | `npm run format`               | Da formato a todos los archivos con Prettier                   |
 | `npm run format:check`         | Comprueba el formato sin modificar nada                        |
