@@ -10,6 +10,16 @@ function createFavoritosController(service) {
     quitarParadero: async (req, res) => {
       res.json({ data: await service.quitarParadero(req.auth, req.datos.params.id) });
     },
+    listarLineas: async (req, res) => {
+      const lineas = await service.listarLineas(req.auth);
+      res.json({ data: lineas, meta: { total: lineas.length } });
+    },
+    agregarLinea: async (req, res) => {
+      res.json({ data: await service.agregarLinea(req.auth, req.datos.params.id) });
+    },
+    quitarLinea: async (req, res) => {
+      res.json({ data: await service.quitarLinea(req.auth, req.datos.params.id) });
+    },
   };
 }
 

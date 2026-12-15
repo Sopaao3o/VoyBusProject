@@ -8,7 +8,8 @@ import { canjearCodigoGoogle, prepararGoogle } from '../api/auth';
 import { ApiError, textoDeError } from '../api/client';
 import type { RespuestaInicioSesion } from '../api/tipos';
 import { guardarPendiente, terminarPendiente } from '../session/googlePendiente';
-import { colors } from '../theme/colors';
+import type { Colores } from '../theme/colors';
+import { useColores, useEstilos } from '../theme/useTema';
 
 /**
  * ACC-01/ACC-02: "Continuar con Google". El backend prepara la dirección de Google y un código de
@@ -24,6 +25,8 @@ export function BotonGoogle({
   onError: (mensaje: string) => void;
   deshabilitado?: boolean;
 }) {
+  const colors = useColores();
+  const styles = useEstilos(crearEstilos);
   const [esperando, setEsperando] = useState(false);
 
   async function continuar() {
@@ -71,18 +74,19 @@ export function BotonGoogle({
   );
 }
 
-const styles = StyleSheet.create({
-  boton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 10,
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderWidth: 1,
-    borderRadius: 10,
-    paddingVertical: 12,
-  },
-  inactivo: { opacity: 0.5 },
-  texto: { fontSize: 16, fontWeight: '600', color: colors.text },
-});
+const crearEstilos = (colors: Colores) =>
+  StyleSheet.create({
+    boton: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 10,
+      backgroundColor: colors.surface,
+      borderColor: colors.border,
+      borderWidth: 1,
+      borderRadius: 10,
+      paddingVertical: 12,
+    },
+    inactivo: { opacity: 0.5 },
+    texto: { fontSize: 16, fontWeight: '600', color: colors.text },
+  });

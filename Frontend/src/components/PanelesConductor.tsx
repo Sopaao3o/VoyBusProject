@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { EstadoVehiculoBody } from '../api/tipos';
-import { colors } from '../theme/colors';
+import type { Colores } from '../theme/colors';
+import { useEstilos } from '../theme/useTema';
 import { Boton, Campo, Selector } from './Formulario';
 
 const OPCIONES_ESTADO: { valor: EstadoVehiculoBody['estado_vehiculo']; titulo: string }[] = [
@@ -25,6 +26,7 @@ export function PanelEstadoVehiculo({
   onEnviar: (body: EstadoVehiculoBody) => void;
   onCancelar: () => void;
 }) {
+  const styles = useEstilos(crearEstilos);
   const [estado, setEstado] = useState<EstadoVehiculoBody['estado_vehiculo']>('operativo');
   const [descripcion, setDescripcion] = useState('');
   const necesitaDescripcion = estado !== 'operativo';
@@ -79,6 +81,7 @@ export function PanelTexto({
   onEnviar: (texto: string) => void;
   onCancelar: () => void;
 }) {
+  const styles = useEstilos(crearEstilos);
   const [texto, setTexto] = useState('');
   return (
     <View style={styles.panel}>
@@ -111,6 +114,7 @@ export function PanelIncidencia({
   onEnviar: (tipo: 'vehiculo' | 'recorrido', descripcion: string) => void;
   onCancelar: () => void;
 }) {
+  const styles = useEstilos(crearEstilos);
   const [tipo, setTipo] = useState<'vehiculo' | 'recorrido'>('vehiculo');
   const [descripcion, setDescripcion] = useState('');
   return (
@@ -143,14 +147,15 @@ export function PanelIncidencia({
   );
 }
 
-const styles = StyleSheet.create({
-  panel: {
-    backgroundColor: colors.surface,
-    borderColor: colors.primary,
-    borderWidth: 1,
-    borderRadius: 12,
-    padding: 14,
-    gap: 12,
-  },
-  titulo: { fontSize: 17, fontWeight: '700', color: colors.text },
-});
+const crearEstilos = (colors: Colores) =>
+  StyleSheet.create({
+    panel: {
+      backgroundColor: colors.surface,
+      borderColor: colors.primary,
+      borderWidth: 1,
+      borderRadius: 12,
+      padding: 14,
+      gap: 12,
+    },
+    titulo: { fontSize: 17, fontWeight: '700', color: colors.text },
+  });

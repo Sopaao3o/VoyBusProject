@@ -111,3 +111,62 @@ test('RED-02: solo pasajeros registrados; paraderos inexistentes o inactivos dan
   assert.equal((await call('PUT', `/paraderos/${inactivo.id}`)).status, 404);
   assert.equal((await call('PUT', '/paraderos/abc')).status, 400);
 });
+
+test('ACC-05: el pasajero consulta y quita líneas favoritas', async () => {
+  assert.deepEqual((await call('GET', '/lineas')).body.data, []);
+
+  const linea103 = await models.Linea.findOne({ where: { codigo: '103' } });
+  const linea107 = await models.Linea.findOne({ where: { codigo: '107' } });
+
+  const agregada = await call('PUT', `/lineas/${linea107.id}`);
+  assert.equal(agregada.status, 200);
+  assert.deepEqual(agregada.body.data, { linea_id: linea107.id, favorito: true });
+  await call('PUT', `/lineas/${linea103.id}`);
+
+  const lista = await call('GET', '/lineas');
+  assert.equal(lista.body.meta.total, 2);
+  assert.deepEqual(
+    lista.body.data.map((l) => l.codigo),
+    ['103', '107'],
+  );
+  assert.ok(lista.body.data[0].nombre);
+  assert.ok(lista.body.data[0].color);
+
+  const quitada = await call('DELETE', `/lineas/${linea107.id}`);
+  assert.deepEqual(quitada.body.data, { linea_id: linea107.id, favorito: false });
+  assert.deepEqual(
+    (await call('GET', '/lineas')).body.data.map((l) => l.codigo),
+    ['103'],
+  );
+  await call('DELETE', `/lineas/${linea103.id}`);
+});
+
+test('ACC-05: las líneas favoritas son de cada cuenta y validan la línea', async () => {
+  const linea = await models.Linea.findOne({ where: { codigo: '103' } });
+  assert.equal((await call('PUT', `/lineas/${linea.id}`)).status, 200);
+
+  // Otra cuenta no ve la línea favorita de Ana (5).
+  const otra = await models.Usuario.create({
+    rol: 'pasajero',
+    nombre_visible: 'Otro Pasajero',
+    estado: 'habilitado',
+    tipo_acceso: 'registrado',
+  });
+  assert.deepEqual((await call('GET', '/lineas', tokenPara(otra))).body.data, []);
+
+  const invitado = await models.Usuario.create({
+    rol: 'pasajero',
+    nombre_visible: 'Invitado',
+    estado: 'habilitado',
+    tipo_acceso: 'invitado',
+  });
+  const comoInvitado = await call('GET', '/lineas', tokenPara(invitado));
+  assert.equal(comoInvitado.status, 403);
+  assert.equal(comoInvitado.body.error.code, 'CUENTA_INVITADA');
+
+  assert.equal((await call('GET', '/lineas', tokenPara(2))).status, 403);
+  assert.equal((await call('PUT', '/lineas/9999')).status, 404);
+  assert.equal((await call('PUT', '/lineas/abc')).status, 400);
+
+  await call('DELETE', `/lineas/${linea.id}`);
+});

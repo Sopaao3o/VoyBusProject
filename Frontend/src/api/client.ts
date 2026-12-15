@@ -41,6 +41,8 @@ export function avisarSesionPerdida(aviso: (() => void) | null) {
 }
 const CODIGOS_SESION_PERDIDA = ['TOKEN_INVALIDO', 'SESION_CERRADA'];
 
+const ESPERA_MAXIMA_MS = 15000;
+
 interface Respuesta<T> {
   data: T;
   meta?: Record<string, unknown>;
@@ -54,20 +56,27 @@ export async function api<T>(
   if (opciones.body !== undefined) headers['Content-Type'] = 'application/json';
   if (token !== null) headers.Authorization = `Bearer ${token}`;
 
+  // Si el servidor no responde (IP equivocada, PC apagado), se corta a los 15 s en vez de
+  // dejar la pantalla cargando para siempre.
+  const control = new AbortController();
+  const corte = setTimeout(() => control.abort(), ESPERA_MAXIMA_MS);
   let res: Response;
   try {
     res = await fetch(`${API_URL}/api/v1${ruta}`, {
       method: opciones.method ?? 'GET',
       headers,
       body: opciones.body !== undefined ? JSON.stringify(opciones.body) : undefined,
+      signal: control.signal,
     });
   } catch {
+    clearTimeout(corte);
     throw new ApiError(
       0,
       'SIN_CONEXION',
-      'No se pudo conectar con el servidor. Revisa tu conexión.',
+      `No se pudo conectar con el servidor (${API_URL}). Revisa que el backend esté encendido y que la dirección sea la correcta.`,
     );
   }
+  clearTimeout(corte);
 
   const json = await res.json().catch(() => null);
   if (!res.ok) {

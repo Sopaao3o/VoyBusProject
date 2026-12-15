@@ -8,10 +8,12 @@ import { CajaError } from '../src/components/Estados';
 import { Aviso } from '../src/components/Etiquetas';
 import { Boton, Campo, CampoPassword } from '../src/components/Formulario';
 import { ReglasPassword } from '../src/components/ReglasPassword';
-import { colors } from '../src/theme/colors';
+import type { Colores } from '../src/theme/colors';
+import { useEstilos } from '../src/theme/useTema';
 
 // ACC-04: recuperar la contraseña en dos pasos (pedir el enlace temporal → definir la nueva).
 export default function RecuperarScreen() {
+  const styles = useEstilos(crearEstilos);
   const router = useRouter();
   const [correo, setCorreo] = useState('');
   const [mensaje, setMensaje] = useState<string | null>(null); // respuesta del paso 1
@@ -134,8 +136,9 @@ export default function RecuperarScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  contenido: { padding: 16, gap: 14, paddingBottom: 40 },
-  titulo: { fontSize: 20, fontWeight: '700', color: colors.text },
-  ayuda: { fontSize: 14, color: colors.textMuted },
-});
+const crearEstilos = (colors: Colores) =>
+  StyleSheet.create({
+    contenido: { padding: 16, gap: 14, paddingBottom: 40 },
+    titulo: { fontSize: 20, fontWeight: '700', color: colors.text },
+    ayuda: { fontSize: 14, color: colors.textMuted },
+  });

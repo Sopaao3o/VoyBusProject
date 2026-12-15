@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { colors } from '../theme/colors';
+import type { Colores } from '../theme/colors';
+import { useColores, useEstilos } from '../theme/useTema';
 
 interface Regla {
   texto: string;
@@ -43,6 +44,8 @@ export function ReglasPassword({
   password: string;
   actual?: string;
 }) {
+  const colors = useColores();
+  const styles = useEstilos(crearEstilos);
   const reglas = reglasDe(tipo, password, actual);
   return (
     <View style={styles.caja} accessibilityLabel="Recomendaciones para una contraseña segura">
@@ -67,18 +70,19 @@ export function ReglasPassword({
   );
 }
 
-const styles = StyleSheet.create({
-  caja: {
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderWidth: 1,
-    borderRadius: 10,
-    padding: 12,
-    gap: 6,
-  },
-  titulo: { fontSize: 13, fontWeight: '700', color: colors.text },
-  fila: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  texto: { flex: 1, fontSize: 13, color: colors.textMuted },
-  cumple: { color: colors.text },
-  consejo: { fontSize: 12, color: colors.textMuted, marginTop: 2 },
-});
+const crearEstilos = (colors: Colores) =>
+  StyleSheet.create({
+    caja: {
+      backgroundColor: colors.surface,
+      borderColor: colors.border,
+      borderWidth: 1,
+      borderRadius: 10,
+      padding: 12,
+      gap: 6,
+    },
+    titulo: { fontSize: 13, fontWeight: '700', color: colors.text },
+    fila: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+    texto: { flex: 1, fontSize: 13, color: colors.textMuted },
+    cumple: { color: colors.text },
+    consejo: { fontSize: 12, color: colors.textMuted, marginTop: 2 },
+  });

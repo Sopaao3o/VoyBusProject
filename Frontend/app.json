@@ -5,9 +5,32 @@
     "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "scheme": "voybus",
-    "plugins": ["expo-router"],
+    "plugins": [
+      "expo-router",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "VoyBus usa tu ubicación para centrar el mapa donde estás."
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "VoyBus usa la cámara para leer el código QR de la micro en que vas.",
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "VoyBus usa tus fotos para que elijas la imagen de tu perfil."
+        }
+      ],
+      "expo-audio",
+      "expo-notifications"
+    ],
     "ios": {
       "supportsTablet": true
     },

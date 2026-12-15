@@ -1,4 +1,4 @@
-import * as SecureStore from 'expo-secure-store';
+import * as almacen from './almacen';
 
 // Inicio de sesión con Google en curso. Normalmente lo termina BotonGoogle al volver del navegador.
 // Pero en Android, volver a Expo Go puede recargar la app y perder esa espera: por eso el código
@@ -9,7 +9,7 @@ let esperandoEnMemoria = false;
 export async function guardarPendiente(codigo: string) {
   esperandoEnMemoria = true;
   try {
-    await SecureStore.setItemAsync(CLAVE, codigo);
+    await almacen.escribir(CLAVE, codigo);
   } catch {
     // Sin almacén seguro solo queda la espera en memoria.
   }
@@ -18,7 +18,7 @@ export async function guardarPendiente(codigo: string) {
 export async function terminarPendiente() {
   esperandoEnMemoria = false;
   try {
-    await SecureStore.deleteItemAsync(CLAVE);
+    await almacen.borrar(CLAVE);
   } catch {
     // nada que borrar
   }
@@ -28,7 +28,7 @@ export async function terminarPendiente() {
 export async function pendienteHuerfano(): Promise<string | null> {
   if (esperandoEnMemoria) return null;
   try {
-    return await SecureStore.getItemAsync(CLAVE);
+    return await almacen.leer(CLAVE);
   } catch {
     return null;
   }

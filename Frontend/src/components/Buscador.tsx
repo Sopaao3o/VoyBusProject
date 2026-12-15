@@ -1,6 +1,7 @@
 import { StyleSheet, TextInput } from 'react-native';
 
-import { colors } from '../theme/colors';
+import type { Colores } from '../theme/colors';
+import { useColores, useEstilos } from '../theme/useTema';
 
 export function Buscador({
   valor,
@@ -11,6 +12,8 @@ export function Buscador({
   onCambio: (texto: string) => void;
   placeholder: string;
 }) {
+  const colors = useColores();
+  const styles = useEstilos(crearEstilos);
   return (
     <TextInput
       style={styles.input}
@@ -26,17 +29,18 @@ export function Buscador({
   );
 }
 
-const styles = StyleSheet.create({
-  input: {
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderWidth: 1,
-    borderRadius: 10,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    fontSize: 16,
-    color: colors.text,
-    margin: 16,
-    marginBottom: 8,
-  },
-});
+const crearEstilos = (colors: Colores) =>
+  StyleSheet.create({
+    input: {
+      backgroundColor: colors.surface,
+      borderColor: colors.border,
+      borderWidth: 1,
+      borderRadius: 10,
+      paddingHorizontal: 14,
+      paddingVertical: 10,
+      fontSize: 16,
+      color: colors.text,
+      margin: 16,
+      marginBottom: 8,
+    },
+  });
